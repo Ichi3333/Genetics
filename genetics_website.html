@@ -1,0 +1,2801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenEdu — Genetics Education Platform</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           CSS CUSTOM PROPERTIES
+        ============================================ */
+        :root {
+            --bg-primary: #0A1628;
+            --bg-secondary: #0F2040;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --bg-card-hover: rgba(255, 255, 255, 0.08);
+            --accent-teal: #00C9A7;
+            --accent-gold: #F7B731;
+            --accent-coral: #FF6B6B;
+            --accent-purple: #9B59B6;
+            --text-primary: #FAFAFA;
+            --text-secondary: #9BABBF;
+            --border: rgba(0, 201, 167, 0.2);
+            --glow: 0 0 30px rgba(0, 201, 167, 0.15);
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF;
+            --bg-card: rgba(10, 22, 40, 0.05);
+            --bg-card-hover: rgba(10, 22, 40, 0.08);
+            --text-primary: #0A1628;
+            --text-secondary: #5B6B7B;
+            --border: rgba(0, 201, 167, 0.3);
+        }
+
+        /* ============================================
+           RESET & BASE STYLES
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'DM Serif Display', serif;
+            font-weight: 400;
+            line-height: 1.2;
+        }
+
+        code, .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        a {
+            color: var(--accent-teal);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        a:hover {
+            color: var(--accent-gold);
+        }
+
+        /* ============================================
+           PROGRESS BAR
+        ============================================ */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-teal), var(--accent-gold));
+            z-index: 1001;
+            transition: width 0.1s ease;
+        }
+
+        /* ============================================
+           NAVIGATION
+        ============================================ */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-teal), var(--accent-gold));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .nav-logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--bg-card);
+            color: var(--accent-teal);
+        }
+
+        .nav-links a.active {
+            border-left: 3px solid var(--accent-teal);
+        }
+
+        .nav-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            width: 50px;
+            height: 50px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            z-index: 1001;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        .nav-toggle span {
+            width: 24px;
+            height: 2px;
+            background: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            width: 50px;
+            height: 50px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-teal);
+            color: var(--bg-primary);
+            transform: rotate(180deg);
+        }
+
+        /* ============================================
+           HERO SECTION
+        ============================================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6rem 2rem 4rem;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(ellipse at center, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+        }
+
+        .hero-content {
+            max-width: 900px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.875rem;
+            color: var(--accent-teal);
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-teal) 50%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-teal), #00A896);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-teal);
+        }
+
+        .hero-ticker {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 1rem 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .ticker-track {
+            display: flex;
+            gap: 3rem;
+            animation: ticker 30s linear infinite;
+            white-space: nowrap;
+        }
+
+        .ticker-item {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* DNA Helix Animation */
+        .dna-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            opacity: 0.1;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .dna-helix {
+            width: 100%;
+            height: 100%;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============================================
+           MAIN CONTENT
+        ============================================ */
+        .main-content {
+            margin-left: 280px;
+            padding: 4rem 3rem;
+        }
+
+        section {
+            margin-bottom: 6rem;
+            scroll-margin-top: 2rem;
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+        }
+
+        .section-badge {
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-teal);
+            margin-bottom: 1rem;
+        }
+
+        .section-badge.mendel { color: var(--accent-gold); border-color: var(--accent-gold); }
+        .section-badge.molecular { color: var(--accent-teal); border-color: var(--accent-teal); }
+        .section-badge.chromosomal { color: var(--accent-coral); border-color: var(--accent-coral); }
+        .section-badge.advanced { color: var(--accent-purple); border-color: var(--accent-purple); }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 1rem;
+        }
+
+        .section-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .section-content h3 {
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem;
+            color: var(--accent-teal);
+        }
+
+        .section-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .section-content p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .section-content ul {
+            margin: 1rem 0 1rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .section-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Info Boxes */
+        .info-box {
+            background: var(--bg-card-hover);
+            border-left: 4px solid var(--accent-teal);
+            padding: 1.5rem;
+            border-radius: 0 12px 12px 0;
+            margin: 1.5rem 0;
+        }
+
+        .info-box.did-you-know {
+            border-left-color: var(--accent-gold);
+        }
+
+        .info-box.example {
+            border-left-color: var(--accent-coral);
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Punnett Square */
+        .punnett-container {
+            margin: 2rem 0;
+            padding: 2rem;
+            background: var(--bg-card-hover);
+            border-radius: 16px;
+        }
+
+        .punnett-input {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .punnett-input input {
+            width: 80px;
+            padding: 0.75rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.125rem;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .punnett-table {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .punnett-cell {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.125rem;
+            transition: var(--transition);
+        }
+
+        .punnett-cell.header {
+            background: var(--bg-card);
+            color: var(--accent-teal);
+            font-weight: 600;
+        }
+
+        .punnett-cell.corner {
+            background: var(--bg-primary);
+        }
+
+        .punnett-cell.result {
+            cursor: pointer;
+        }
+
+        .punnett-cell.result:hover {
+            background: var(--accent-teal);
+            color: var(--bg-primary);
+        }
+
+        .punnett-cell.result.highlighted {
+            background: var(--accent-gold);
+            color: var(--bg-primary);
+        }
+
+        /* Diagrams */
+        .diagram {
+            margin: 2rem 0;
+            padding: 2rem;
+            background: var(--bg-card-hover);
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .diagram svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* ============================================
+           QUIZ SECTION
+        ============================================ */
+        .quiz-section {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            border-radius: 24px;
+            padding: 3rem;
+            border: 1px solid var(--border);
+        }
+
+        .quiz-landing {
+            text-align: center;
+        }
+
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .quiz-topic-btn {
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.875rem;
+        }
+
+        .quiz-topic-btn:hover {
+            background: var(--accent-teal);
+            color: var(--bg-primary);
+            transform: translateY(-2px);
+        }
+
+        .quiz-topic-btn.selected {
+            background: var(--accent-teal);
+            color: var(--bg-primary);
+            border-color: var(--accent-teal);
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .difficulty-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .difficulty-btn:hover,
+        .difficulty-btn.selected {
+            background: var(--accent-gold);
+            color: var(--bg-primary);
+            border-color: var(--accent-gold);
+        }
+
+        .quiz-active {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .quiz-progress {
+            color: var(--text-secondary);
+        }
+
+        .quiz-timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+        }
+
+        .quiz-timer.warning {
+            color: var(--accent-coral);
+            animation: pulse 0.5s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .quiz-question {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .quiz-option {
+            padding: 1.25rem 1.5rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--accent-teal);
+            background: var(--bg-card-hover);
+        }
+
+        .quiz-option.correct {
+            background: rgba(0, 201, 167, 0.2);
+            border-color: var(--accent-teal);
+        }
+
+        .quiz-option.incorrect {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: var(--accent-coral);
+        }
+
+        .quiz-explanation {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-card-hover);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-teal);
+        }
+
+        .quiz-results {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .quiz-score {
+            font-size: 4rem;
+            font-family: 'DM Serif Display', serif;
+            color: var(--accent-teal);
+            margin-bottom: 1rem;
+        }
+
+        .quiz-score-breakdown {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--accent-teal);
+            animation: confetti-fall 3s ease-out forwards;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ============================================
+           FOOTER
+        ============================================ */
+        .footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 4rem 3rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .footer-section h4 {
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .footer-section p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.8;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-teal);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* ============================================
+           ANIMATIONS
+        ============================================ */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+        ============================================ */
+        @media (max-width: 1024px) {
+            .main-content {
+                margin-left: 0;
+                padding: 6rem 2rem 2rem;
+            }
+
+            .nav {
+                transform: translateX(-100%);
+            }
+
+            .nav.open {
+                transform: translateX(0);
+            }
+
+            .nav-toggle {
+                display: flex;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 8rem 1.5rem 4rem;
+            }
+
+            .section-content {
+                padding: 1.5rem;
+            }
+
+            .quiz-section {
+                padding: 1.5rem;
+            }
+
+            .punnett-table {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .footer {
+                padding: 2rem 1.5rem;
+            }
+        }
+
+        /* ============================================
+           SCROLLBAR STYLING
+        ============================================ */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-teal);
+        }
+
+        .nav::-webkit-scrollbar {
+            width: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="nav-logo">
+            <div class="nav-logo-icon">🧬</div>
+            <span class="nav-logo-text">GenEdu</span>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#hero" class="active">🏠 Home</a></li>
+            <li><a href="#topic1">1. Mendelian Genetics</a></li>
+            <li><a href="#topic2">2. Monohybrid Cross</a></li>
+            <li><a href="#topic3">3. Test Cross</a></li>
+            <li><a href="#topic4">4. Back Cross</a></li>
+            <li><a href="#topic5">5. Polyhybrid Cross</a></li>
+            <li><a href="#topic6">6. Mendel's Laws</a></li>
+            <li><a href="#topic7">7. Incomplete Dominance</a></li>
+            <li><a href="#topic8">8. Codominance</a></li>
+            <li><a href="#topic9">9. Multiple Alleles</a></li>
+            <li><a href="#topic10">10. Sex-Influenced Traits</a></li>
+            <li><a href="#topic11">11. Sex-Limited Traits</a></li>
+            <li><a href="#topic12">12. Sex-Linked Genes</a></li>
+            <li><a href="#topic13">13. Sex Chromosome Anatomy</a></li>
+            <li><a href="#topic14">14. X-Inactivation</a></li>
+            <li><a href="#topic15">15. Lethal Genes</a></li>
+            <li><a href="#topic16">16. Linked Genes</a></li>
+            <li><a href="#topic17">17. Polygenic Inheritance</a></li>
+            <li><a href="#topic18">18. Pedigree Analysis</a></li>
+            <li><a href="#quiz">📝 Quiz</a></li>
+        </ul>
+    </nav>
+
+    <!-- Navigation Toggle (Mobile) -->
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        ☀️
+    </button>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero" id="hero">
+            <div class="dna-container">
+                <svg class="dna-helix" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="dnaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00C9A7"/>
+                            <stop offset="50%" style="stop-color:#F7B731"/>
+                            <stop offset="100%" style="stop-color:#00C9A7"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Double helix structure -->
+                    <path d="M50,20 Q80,50 50,80 T50,140 T50,200" stroke="url(#dnaGradient)" stroke-width="3" fill="none" opacity="0.6"/>
+                    <path d="M150,20 Q120,50 150,80 T150,140 T150,200" stroke="url(#dnaGradient)" stroke-width="3" fill="none" opacity="0.6"/>
+                    <!-- Connecting base pairs -->
+                    <line x1="60" y1="35" x2="140" y2="35" stroke="url(#dnaGradient)" stroke-width="2" opacity="0.4"/>
+                    <line x1="55" y1="65" x2="145" y2="65" stroke="url(#dnaGradient)" stroke-width="2" opacity="0.4"/>
+                    <line x1="50" y1="95" x2="150" y2="95" stroke="url(#dnaGradient)" stroke-width="2" opacity="0.4"/>
+                    <line x1="55" y1="125" x2="145" y2="125" stroke="url(#dnaGradient)" stroke-width="2" opacity="0.4"/>
+                    <line x1="60" y1="155" x2="140" y2="155" stroke="url(#dnaGradient)" stroke-width="2" opacity="0.4"/>
+                    <line x1="65" y1="185" x2="135" y2="185" stroke="url(#dnaGradient)" stroke-width="2" opacity="0.4"/>
+                </svg>
+            </div>
+            
+            <div class="hero-content">
+                <div class="hero-badge">
+                    📚 18 Topics · 180 Quiz Questions
+                </div>
+                <h1>Genetics — The Blueprint of Life</h1>
+                <p>From Mendel's pea plants to the secrets of the chromosome — explore the science of inheritance through interactive lessons and comprehensive quizzes.</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" onclick="document.getElementById('topic1').scrollIntoView({behavior: 'smooth'})">
+                        Start Learning →
+                    </button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('quiz').scrollIntoView({behavior: 'smooth'})">
+                        Take the Quiz →
+                    </button>
+                </div>
+            </div>
+
+            <div class="hero-ticker">
+                <div class="ticker-track">
+                    <span class="ticker-item">🧬 DNA</span>
+                    <span class="ticker-item">🔬 Genes</span>
+                    <span class="ticker-item">🧬 Chromosomes</span>
+                    <span class="ticker-item">🔬 Alleles</span>
+                    <span class="ticker-item">🧬 Mendel</span>
+                    <span class="ticker-item">🔬 Heredity</span>
+                    <span class="ticker-item">🧬 Phenotype</span>
+                    <span class="ticker-item">🔬 Genotype</span>
+                    <span class="ticker-item">🧬 Dominant</span>
+                    <span class="ticker-item">🔬 Recessive</span>
+                    <span class="ticker-item">🧬 Mutation</span>
+                    <span class="ticker-item">🔬 Inheritance</span>
+                    <span class="ticker-item">🧬 DNA</span>
+                    <span class="ticker-item">🔬 Genes</span>
+                    <span class="ticker-item">🧬 Chromosomes</span>
+                    <span class="ticker-item">🔬 Alleles</span>
+                    <span class="ticker-item">🧬 Mendel</span>
+                    <span class="ticker-item">🔬 Heredity</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 1: Mendelian Genetics -->
+        <section id="topic1" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge mendel">Mendel Era</span>
+                <h2 class="section-title">1. Mendelian Genetics</h2>
+            </div>
+            <div class="section-content">
+                <h3>Gregor Mendel: The Father of Genetics</h3>
+                <p><strong>Gregor Johann Mendel</strong> (1822–1884) was an Austrian monk and scientist who conducted groundbreaking experiments with garden peas (<em>Pisum sativum</em>) over 8 years (1856–1863). His work established the fundamental laws of inheritance, though it remained largely unrecognized until its rediscovery in 1900.</p>
+                
+                <div class="info-box did-you-know">
+                    <div class="info-box-title">💡 Did You Know?</div>
+                    <p>Mendel's work was ignored for 34 years! It was independently rediscovered in 1900 by three scientists: Hugo de Vries, Carl Correns, and Erich von Tschermak.</p>
+                </div>
+
+                <h3>The Seven Traits Mendel Studied</h3>
+                <p>Mendel carefully selected seven distinct traits in pea plants, each with clear dominant and recessive forms:</p>
+                <ul>
+                    <li><strong>Seed shape:</strong> Round (dominant) vs. Wrinkled (recessive)</li>
+                    <li><strong>Seed color:</strong> Yellow (dominant) vs. Green (recessive)</li>
+                    <li><strong>Pod shape:</strong> Inflated (dominant) vs. Constricted (recessive)</li>
+                    <li><strong>Pod color:</strong> Green (dominant) vs. Yellow (recessive)</li>
+                    <li><strong>Flower color:</strong> Purple (dominant) vs. White (recessive)</li>
+                    <li><strong>Flower position:</strong> Axial (dominant) vs. Terminal (recessive)</li>
+                    <li><strong>Stem height:</strong> Tall (dominant) vs. Short (recessive)</li>
+                </ul>
+
+                <h3>Key Concepts</h3>
+                <p><strong>Dominant and Recessive Alleles:</strong> A dominant allele masks the expression of a recessive allele when both are present. The recessive trait only appears when an organism has two copies of the recessive allele.</p>
+                
+                <p><strong>Genotype vs. Phenotype:</strong></p>
+                <ul>
+                    <li><strong>Genotype:</strong> The genetic makeup of an organism (e.g., TT, Tt, tt)</li>
+                    <li><strong>Phenotype:</strong> The physical expression of the genotype (e.g., tall or short)</li>
+                </ul>
+
+                <p><strong>Homozygous vs. Heterozygous:</strong></p>
+                <ul>
+                    <li><strong>Homozygous:</strong> Two identical alleles (TT or tt)</li>
+                    <li><strong>Heterozygous:</strong> Two different alleles (Tt)</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">📊 Significance</div>
+                    <p>Mendel's work laid the foundation for classical genetics. His quantitative approach and careful experimental design established genetics as a rigorous science.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 2: Monohybrid Cross -->
+        <section id="topic2" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge mendel">Mendel Era</span>
+                <h2 class="section-title">2. Monohybrid Cross</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p>A <strong>monohybrid cross</strong> is a breeding experiment between two organisms that differ in only <strong>one trait</strong>. This type of cross helps us understand how a single gene is inherited from parents to offspring.</p>
+
+                <h3>Generations Explained</h3>
+                <ul>
+                    <li><strong>P Generation (Parental):</strong> The original pure-breeding parents (e.g., TT × tt)</li>
+                    <li><strong>F₁ Generation (First Filial):</strong> The offspring of the P generation (all Tt in our example)</li>
+                    <li><strong>F₂ Generation (Second Filial):</strong> The offspring when F₁ individuals are crossed with each other (Tt × Tt)</li>
+                </ul>
+
+                <h3>Interactive Punnett Square</h3>
+                <div class="punnett-container">
+                    <p style="text-align: center; margin-bottom: 1rem; color: var(--text-secondary);">Enter parent alleles and click "Generate" to see the cross</p>
+                    <div class="punnett-input" style="justify-content: center;">
+                        <input type="text" id="parent1Allele1" placeholder="T" maxlength="2">
+                        <input type="text" id="parent1Allele2" placeholder="t" maxlength="2">
+                        <span style="align-self: center; color: var(--text-secondary);">×</span>
+                        <input type="text" id="parent2Allele1" placeholder="T" maxlength="2">
+                        <input type="text" id="parent2Allele2" placeholder="t" maxlength="2">
+                        <button class="btn btn-primary" onclick="generatePunnett()">Generate</button>
+                    </div>
+                    <div class="punnett-table" id="punnettTable">
+                        <div class="punnett-cell corner"></div>
+                        <div class="punnett-cell header" id="p2a1">T</div>
+                        <div class="punnett-cell header" id="p2a2">t</div>
+                        <div class="punnett-cell header" id="p1a1">T</div>
+                        <div class="punnett-cell result" id="cell00">TT</div>
+                        <div class="punnett-cell result" id="cell01">Tt</div>
+                        <div class="punnett-cell header" id="p1a2">t</div>
+                        <div class="punnett-cell result" id="cell10">Tt</div>
+                        <div class="punnett-cell result" id="cell11">tt</div>
+                    </div>
+                    <div style="text-align: center; margin-top: 1rem; color: var(--text-secondary);">
+                        <p><strong>Phenotypic Ratio:</strong> 3 Tall : 1 Short</p>
+                        <p><strong>Genotypic Ratio:</strong> 1 TT : 2 Tt : 1 tt</p>
+                    </div>
+                </div>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📝 Example: Tall × Short Pea Plants</div>
+                    <p><strong>P Generation:</strong> TT (tall) × tt (short)</p>
+                    <p><strong>F₁ Generation:</strong> All Tt (tall) — 100% tall phenotype</p>
+                    <p><strong>F₂ Generation:</strong> When F₁ plants self-pollinate (Tt × Tt):</p>
+                    <ul>
+                        <li>Phenotypic ratio: <strong>3 tall : 1 short</strong></li>
+                        <li>Genotypic ratio: <strong>1 TT : 2 Tt : 1 tt</strong></li>
+                    </ul>
+                </div>
+
+                <h3>Connection to Law of Segregation</h3>
+                <p>The monohybrid cross demonstrates Mendel's Law of Segregation: during gamete formation, the two alleles for a trait separate so that each gamete receives only one allele. This explains the 3:1 phenotypic ratio in the F₂ generation.</p>
+            </div>
+        </section>
+
+        <!-- Topic 3: Test Cross -->
+        <section id="topic3" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge mendel">Mendel Era</span>
+                <h2 class="section-title">3. Test Cross</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p>A <strong>test cross</strong> is a genetic cross between an organism of <strong>unknown genotype</strong> (showing the dominant phenotype) and an organism that is <strong>homozygous recessive</strong> (aa). This cross reveals the unknown genotype.</p>
+
+                <h3>Purpose</h3>
+                <p>The test cross determines whether an organism with a dominant phenotype is:</p>
+                <ul>
+                    <li><strong>Homozygous dominant (AA)</strong> — carries two dominant alleles</li>
+                    <li><strong>Heterozygous (Aa)</strong> — carries one dominant and one recessive allele</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">🔍 Results Interpretation</div>
+                    <p><strong>If all offspring show the dominant phenotype:</strong> The unknown parent is homozygous dominant (AA)</p>
+                    <p><strong>If 50% dominant, 50% recessive:</strong> The unknown parent is heterozygous (Aa)</p>
+                </div>
+
+                <h3>Example with Seed Color</h3>
+                <p>In pea plants, yellow seed color (Y) is dominant over green (y). A yellow-seeded plant of unknown genotype is test-crossed with a green-seeded plant (yy).</p>
+                
+                <p><strong>Scenario 1: Unknown is YY</strong></p>
+                <ul>
+                    <li>YY × yy → All Yy (100% yellow)</li>
+                </ul>
+
+                <p><strong>Scenario 2: Unknown is Yy</strong></p>
+                <ul>
+                    <li>Yy × yy → 50% Yy (yellow), 50% yy (green)</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">🌱 Real-World Application</div>
+                    <p>Test crosses are extensively used in plant and animal breeding programs to identify carriers of desirable traits and eliminate unwanted recessive alleles from breeding stock.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 4: Back Cross -->
+        <section id="topic4" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge mendel">Mendel Era</span>
+                <h2 class="section-title">4. Back Cross</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p>A <strong>backcross</strong> is the crossing of a hybrid offspring (F₁) <strong>back to one of its parents</strong> or to an organism genetically identical to one of its parents.</p>
+
+                <h3>Difference from Test Cross</h3>
+                <p>While both involve crossing with a parent-type organism:</p>
+                <ul>
+                    <li><strong>Test cross:</strong> Always uses a homozygous recessive parent to determine unknown genotype</li>
+                    <li><strong>Backcross:</strong> Uses either parent (not necessarily homozygous recessive) to recover parental traits</li>
+                </ul>
+
+                <h3>Applications in Agriculture</h3>
+                <p>Backcrossing is a fundamental technique in plant and animal breeding:</p>
+                <ul>
+                    <li><strong>Introgression:</strong> Transferring a desirable trait (e.g., disease resistance) from a wild variety into a cultivated variety</li>
+                    <li><strong>Maintaining inbred lines:</strong> Preserving genetic purity while introducing specific traits</li>
+                    <li><strong>Recurrent selection:</strong> Repeatedly crossing to improve quantitative traits</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📊 Genome Recovery Formula</div>
+                    <p>After <em>n</em> backcross generations, the percentage of the recurrent parent's genome is:</p>
+                    <p class="mono" style="margin-top: 0.5rem;">[(2<sup>n</sup> - 1) / 2<sup>n</sup>] × 100%</p>
+                    <p style="margin-top: 0.5rem;">After 6 backcrosses: ~98% of the recurrent parent's genome is recovered</p>
+                </div>
+
+                <h3>Example</h3>
+                <p><strong>F₁ hybrid (Tt)</strong> is crossed back to the <strong>tall parent (TT)</strong>:</p>
+                <ul>
+                    <li>Tt × TT → 50% TT + 50% Tt (all tall phenotype)</li>
+                </ul>
+
+                <p><strong>F₁ hybrid (Tt)</strong> is crossed back to the <strong>short parent (tt)</strong>:</p>
+                <ul>
+                    <li>Tt × tt → 50% Tt (tall) + 50% tt (short)</li>
+                    <li>Note: This is also a test cross!</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Topic 5: Polyhybrid Cross -->
+        <section id="topic5" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge mendel">Mendel Era</span>
+                <h2 class="section-title">5. Polyhybrid Cross</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p>A <strong>polyhybrid cross</strong> involves organisms that differ in <strong>two or more pairs</strong> of contrasting traits. These crosses demonstrate Mendel's Law of Independent Assortment.</p>
+
+                <h3>Dihybrid Cross (2 Traits)</h3>
+                <p>Mendel's classic dihybrid cross studied two traits simultaneously: <strong>seed shape</strong> (Round R vs. Wrinkled r) and <strong>seed color</strong> (Yellow Y vs. Green y).</p>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📝 Classic Dihybrid Cross</div>
+                    <p><strong>P Generation:</strong> RRYY (round, yellow) × rryy (wrinkled, green)</p>
+                    <p><strong>F₁ Generation:</strong> All RrYy (round, yellow)</p>
+                    <p><strong>F₂ Generation:</strong> When F₁ self-pollinates (RrYy × RrYy):</p>
+                    <ul>
+                        <li><strong>Phenotypic ratio:</strong> 9:3:3:1</li>
+                        <li>9 round, yellow : 3 round, green : 3 wrinkled, yellow : 1 wrinkled, green</li>
+                        <li><strong>16 squares</strong> in the Punnett square</li>
+                    </ul>
+                </div>
+
+                <h3>Trihybrid Cross (3 Traits)</h3>
+                <p>A trihybrid cross involves three traits and produces:</p>
+                <ul>
+                    <li><strong>64 squares</strong> in the Punnett square (4³ × 4³ gamete combinations)</li>
+                    <li><strong>Phenotypic ratio:</strong> 27:9:9:9:3:3:3:1</li>
+                    <li><strong>8 phenotypic classes</strong> (2³)</li>
+                </ul>
+
+                <h3>General Formula</h3>
+                <p>For a polyhybrid cross with <strong>n genes</strong>:</p>
+                <ul>
+                    <li>Number of phenotypic classes: <strong>2<sup>n</sup></strong></li>
+                    <li>Number of genotypic classes: <strong>3<sup>n</sup></strong></li>
+                    <li>Number of Punnett square cells: <strong>4<sup>n</sup></strong></li>
+                    <li>Phenotypic ratio (for complete dominance): <strong>(3:1)<sup>n</sup></strong></li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">⚠️ Important Condition</div>
+                    <p>The 9:3:3:1 ratio (and related ratios) is only valid if the genes are on <strong>different chromosomes</strong> and assort independently. Linked genes on the same chromosome will produce different ratios.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 6: Mendel's Laws -->
+        <section id="topic6" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge mendel">Mendel Era</span>
+                <h2 class="section-title">6. Mendel's Laws</h2>
+            </div>
+            <div class="section-content">
+                <h3>Law 1: Law of Dominance</h3>
+                <p>In a cross between parents that differ in one pair of contrasting traits, only the <strong>dominant allele</strong> is expressed in the F₁ generation. The recessive allele is present but masked.</p>
+                
+                <div class="info-box example">
+                    <div class="info-box-title">📝 Example</div>
+                    <p>TT (tall) × tt (short) → All Tt offspring are <strong>tall</strong>. The short allele (t) is present but not expressed.</p>
+                </div>
+
+                <h3>Law 2: Law of Segregation</h3>
+                <p>Each organism carries <strong>two alleles</strong> for each trait. During gamete formation, these alleles <strong>separate (segregate)</strong> so that each gamete carries only one allele for each trait. At fertilization, alleles reunite randomly.</p>
+
+                <div class="info-box">
+                    <div class="info-box-title">🔬 Cellular Basis</div>
+                    <p>The Law of Segregation is explained by <strong>meiosis</strong>. During Anaphase I of meiosis, homologous chromosomes (and thus the alleles they carry) separate into different gametes.</p>
+                </div>
+
+                <h3>Law 3: Law of Independent Assortment</h3>
+                <p>Genes for <strong>different traits</strong> located on <strong>different chromosomes</strong> segregate <strong>independently</strong> of each other during gamete formation. This explains the 9:3:3:1 ratio in dihybrid crosses.</p>
+
+                <div class="info-box did-you-know">
+                    <div class="info-box-title">💡 Modern Amendment</div>
+                    <p>We now know that the Law of Independent Assortment <strong>only applies to unlinked genes</strong> (genes on different chromosomes or very far apart on the same chromosome). Genes that are close together on the same chromosome are <strong>linked</strong> and do not assort independently.</p>
+                </div>
+
+                <h3>Historical Context</h3>
+                <p>Mendel published his findings in 1866 in the journal <em>Verhandlungen des naturforschenden Vereines in Brünn</em> (Proceedings of the Natural History Society of Brünn). His work went unrecognized until 1900.</p>
+            </div>
+        </section>
+
+        <!-- Topic 7: Incomplete Dominance -->
+        <section id="topic7" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge molecular">Molecular Genetics</span>
+                <h2 class="section-title">7. Incomplete Dominance</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p><strong>Incomplete dominance</strong> occurs when neither allele is completely dominant over the other. The heterozygote shows an <strong>intermediate phenotype</strong> — a blend of the two parental phenotypes.</p>
+
+                <h3>Classic Example: Snapdragon Flowers</h3>
+                <p>In snapdragons (<em>Antirrhinum majus</em>), flower color shows incomplete dominance:</p>
+                <ul>
+                    <li><strong>RR:</strong> Red flowers</li>
+                    <li><strong>WW:</strong> White flowers</li>
+                    <li><strong>RW:</strong> Pink flowers (intermediate)</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📝 Cross Results</div>
+                    <p><strong>P Generation:</strong> RR (red) × WW (white)</p>
+                    <p><strong>F₁ Generation:</strong> All RW (pink)</p>
+                    <p><strong>F₂ Generation:</strong> RW × RW →</p>
+                    <ul>
+                        <li><strong>Phenotypic ratio:</strong> 1 Red : 2 Pink : 1 White</li>
+                        <li><strong>Genotypic ratio:</strong> 1 RR : 2 RW : 1 WW</li>
+                        <li>Note: Phenotypic ratio = Genotypic ratio (1:2:1)</li>
+                    </ul>
+                </div>
+
+                <h3>More Examples</h3>
+                <ul>
+                    <li><strong>Andalusian chickens:</strong> Black (BB) × White (bb) → Blue (Bb)</li>
+                    <li><strong>Human hair texture:</strong> Curly × Straight → Wavy (in some cases)</li>
+                    <li><strong>Sickle cell trait:</strong> Hb<sup>A</sup>Hb<sup>S</sup> heterozygotes have intermediate red blood cell shapes</li>
+                </ul>
+
+                <h3>Molecular Explanation</h3>
+                <p>At the molecular level, incomplete dominance occurs because a single functional allele produces <strong>insufficient protein</strong> for the full dominant phenotype. The heterozygote has an intermediate amount of the gene product.</p>
+
+                <div class="info-box">
+                    <div class="info-box-title">🔑 Key Difference</div>
+                    <p><strong>Incomplete dominance vs. Blending inheritance:</strong> In incomplete dominance, the original parental phenotypes can reappear in the F₂ generation. In blending inheritance (a disproven theory), the traits would permanently blend and parental types could never reappear.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 8: Codominance -->
+        <section id="topic8" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge molecular">Molecular Genetics</span>
+                <h2 class="section-title">8. Codominance</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p><strong>Codominance</strong> occurs when <strong>both alleles are fully and equally expressed</strong> in the heterozygote. Unlike incomplete dominance, there is no blending — both parental phenotypes appear simultaneously.</p>
+
+                <h3>Classic Example: ABO Blood Type</h3>
+                <p>The ABO blood group system is the most well-known example of codominance:</p>
+                <ul>
+                    <li><strong>I<sup>A</sup>I<sup>A</sup> or I<sup>A</sup>i:</strong> Type A blood (A antigens on red blood cells)</li>
+                    <li><strong>I<sup>B</sup>I<sup>B</sup> or I<sup>B</sup>i:</strong> Type B blood (B antigens)</li>
+                    <li><strong>I<sup>A</sup>I<sup>B</sup>:</strong> Type AB blood (both A and B antigens) ← <strong>codominance</strong></li>
+                    <li><strong>ii:</strong> Type O blood (no antigens)</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">🩸 Medical Significance</div>
+                    <p>Understanding codominance in blood types is critical for blood transfusions. Type O is the universal donor (no antigens), while Type AB is the universal recipient (no antibodies against A or B).</p>
+                </div>
+
+                <h3>Other Examples</h3>
+                <ul>
+                    <li><strong>Roan cattle:</strong> Red (I<sup>R</sup>I<sup>R</sup>) × White (I<sup>W</sup>I<sup>W</sup>) → Roan (I<sup>R</sup>I<sup>W</sup>) — both red and white hairs visible on the same animal</li>
+                    <li><strong>MN blood group:</strong> L<sup>M</sup>L<sup>N</sup> individuals have both M and N antigens</li>
+                    <li><strong>Sickle cell trait:</strong> Hb<sup>A</sup>Hb<sup>S</sup> individuals produce both normal and sickle hemoglobin</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📝 Breeding Application</div>
+                    <p>A cattle farmer wanting to maximize roan offspring should cross Red × White (100% roan), not Roan × Roan (only 50% roan).</p>
+                </div>
+
+                <h3>Codominance vs. Incomplete Dominance</h3>
+                <ul>
+                    <li><strong>Codominance:</strong> Both phenotypes visible simultaneously (e.g., red AND white hairs)</li>
+                    <li><strong>Incomplete dominance:</strong> Intermediate phenotype (e.g., pink from red + white)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Topic 9: Multiple Alleles -->
+        <section id="topic9" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge molecular">Molecular Genetics</span>
+                <h2 class="section-title">9. Multiple Alleles</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p><strong>Multiple alleles</strong> refers to a gene locus that has <strong>more than two allelic forms</strong> in a population. However, any single diploid individual can only carry <strong>two alleles</strong> (one from each parent).</p>
+
+                <h3>Example 1: ABO Blood Group System</h3>
+                <p>The ABO blood group is controlled by three alleles:</p>
+                <ul>
+                    <li><strong>I<sup>A</sup>:</strong> Codes for A antigen</li>
+                    <li><strong>I<sup>B</sup>:</strong> Codes for B antigen</li>
+                    <li><strong>i:</strong> Codes for no antigen (recessive)</li>
+                </ul>
+
+                <p><strong>Dominance hierarchy:</strong> I<sup>A</sup> and I<sup>B</sup> are codominant; both are dominant over i</p>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📊 Blood Type Possibilities</div>
+                    <p>From three alleles, four blood types are possible:</p>
+                    <ul>
+                        <li>Type A: I<sup>A</sup>I<sup>A</sup> or I<sup>A</sup>i</li>
+                        <li>Type B: I<sup>B</sup>I<sup>B</sup> or I<sup>B</sup>i</li>
+                        <li>Type AB: I<sup>A</sup>I<sup>B</sup></li>
+                        <li>Type O: ii</li>
+                    </ul>
+                </div>
+
+                <h3>Example 2: Rabbit Coat Color</h3>
+                <p>Rabbit coat color is controlled by four alleles with a dominance hierarchy:</p>
+                <ul>
+                    <li><strong>C:</strong> Full color (wild type) — dominant to all</li>
+                    <li><strong>c<sup>ch</sup>:</strong> Chinchilla (gray)</li>
+                    <li><strong>c<sup>h</sup>:</strong> Himalayan (white with dark extremities)</li>
+                    <li><strong>c:</strong> Albino (white) — recessive to all</li>
+                </ul>
+
+                <p><strong>Dominance hierarchy:</strong> C > c<sup>ch</sup> > c<sup>h</sup> > c</p>
+
+                <h3>Human Leukocyte Antigen (HLA) System</h3>
+                <p>The HLA system has <strong>hundreds of alleles</strong> and is critical for:</p>
+                <ul>
+                    <li>Organ transplant compatibility</li>
+                    <li>Disease susceptibility</li>
+                    <li>Immune system function</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">🔑 Key Point</div>
+                    <p>While a population may have many alleles for a gene, each individual inherits only two — one from each parent. This is because diploid organisms have only two homologous chromosomes for each gene locus.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 10: Sex-Influenced Traits -->
+        <section id="topic10" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge chromosomal">Chromosomal Genetics</span>
+                <h2 class="section-title">10. Sex-Influenced Traits</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p><strong>Sex-influenced traits</strong> are traits where the <strong>same genotype produces different phenotypes</strong> in males versus females. The genes are located on <strong>autosomes</strong> (not sex chromosomes), but their expression is influenced by sex hormones.</p>
+
+                <h3>Classic Example: Male-Pattern Baldness</h3>
+                <p>Androgenic alopecia (male-pattern baldness) is controlled by an autosomal gene with allele B:</p>
+                <ul>
+                    <li><strong>B<sup>B</sup>B<sup>B</sup>:</strong> Bald in both males and females</li>
+                    <li><strong>B<sup>B</sup>B<sup>b</sup>:</strong> Bald in males, NOT bald in females</li>
+                    <li><strong>B<sup>b</sup>B<sup>b</sup>:</strong> Not bald in either sex</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">🔬 Mechanism</div>
+                    <p>The B allele acts as <strong>dominant in males</strong> but <strong>recessive in females</strong>. This is because <strong>testosterone</strong> amplifies the expression of the baldness allele in males.</p>
+                </div>
+
+                <h3>Another Example: Horns in Sheep</h3>
+                <p>In Dorset sheep, the horn trait (H) is:</p>
+                <ul>
+                    <li><strong>Dominant in males:</strong> HH and Hh males have horns</li>
+                    <li><strong>Recessive in females:</strong> Only HH females have horns; Hh females are hornless</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📝 Probability Calculation</div>
+                    <p>A bald man (Bb) marries a non-bald woman (Bb):</p>
+                    <ul>
+                        <li>Probability of a <strong>bald son</strong>: 75% (BB or Bb sons are bald)</li>
+                        <li>Probability of a <strong>bald daughter</strong>: 25% (only BB daughters are bald)</li>
+                    </ul>
+                </div>
+
+                <h3>Key Characteristics</h3>
+                <ul>
+                    <li>Genes are on <strong>autosomes</strong>, not sex chromosomes</li>
+                    <li>Affects <strong>both sexes</strong>, but expression differs</li>
+                    <li>Influenced by <strong>sex hormones</strong> (testosterone, estrogen)</li>
+                    <li>Not the same as sex-linked inheritance</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Topic 11: Sex-Limited Traits -->
+        <section id="topic11" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge chromosomal">Chromosomal Genetics</span>
+                <h2 class="section-title">11. Sex-Limited Traits</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p><strong>Sex-limited traits</strong> are traits that are <strong>expressed in only one sex</strong>, even though the genes are present in both sexes. These are autosomal genes whose expression is limited by hormonal or developmental factors specific to one sex.</p>
+
+                <h3>Examples</h3>
+                <ul>
+                    <li><strong>Milk production in cattle:</strong> Genes present in both sexes but only expressed in females (requires estrogen and prolactin)</li>
+                    <li><strong>Beard growth in humans:</strong> Genes present in both sexes but only expressed in males (requires testosterone)</li>
+                    <li><strong>Deepening of voice:</strong> Male-limited trait during puberty</li>
+                    <li><strong>Antler development in deer:</strong> Limited to males</li>
+                    <li><strong>Egg-laying in hens:</strong> The gene exists in roosters but is never expressed</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">🔬 Mechanism</div>
+                    <p>Sex-limited traits require a specific <strong>hormonal environment</strong> for expression:</p>
+                    <ul>
+                        <li><strong>Female-limited:</strong> Requires estrogen, prolactin, or other female hormones</li>
+                        <li><strong>Male-limited:</strong> Requires testosterone or other male hormones</li>
+                    </ul>
+                </div>
+
+                <h3>Sex-Limited vs. Sex-Influenced</h3>
+                <ul>
+                    <li><strong>Sex-limited:</strong> Expressed in <strong>ONE sex ONLY</strong> (e.g., milk production)</li>
+                    <li><strong>Sex-influenced:</strong> Expressed in <strong>BOTH sexes but differently</strong> (e.g., baldness)</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">🐄 Breeding Application</div>
+                    <p>A bull can carry genes for high milk production (inherited from his dam) and pass them to his daughters, even though he himself cannot produce milk. This is why dairy breeding programs carefully evaluate the maternal lineage of bulls.</p>
+                </div>
+
+                <h3>Medical Relevance</h3>
+                <p>Some diseases are sex-limited:</p>
+                <ul>
+                    <li><strong>Prostate cancer:</strong> Only males (requires prostate gland)</li>
+                    <li><strong>Ovarian cancer:</strong> Only females (requires ovaries)</li>
+                    <li><strong>Testicular disorders:</strong> Only males</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Topic 12: Sex-Linked Genes -->
+        <section id="topic12" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge chromosomal">Chromosomal Genetics</span>
+                <h2 class="section-title">12. Sex-Linked Genes & Thomas Hunt Morgan's Discovery</h2>
+            </div>
+            <div class="section-content">
+                <h3>Thomas Hunt Morgan's Discovery Story</h3>
+                <p><strong>Thomas Hunt Morgan</strong> (1866–1945) was a professor at Columbia University, New York. Initially skeptical of the chromosome theory of inheritance, he would go on to prove it and win the Nobel Prize.</p>
+
+                <div class="info-box did-you-know">
+                    <div class="info-box-title">🏆 Nobel Prize</div>
+                    <p>Morgan was awarded the <strong>Nobel Prize in Physiology or Medicine in 1933</strong> for his discoveries concerning the role played by the chromosome in heredity.</p>
+                </div>
+
+                <h3>The Fly Room Experiments</h3>
+                <p>In <strong>1908</strong>, Morgan began breeding experiments with <em><strong>Drosophila melanogaster</strong></em> (fruit fly), chosen for:</p>
+                <ul>
+                    <li>Short generation time (2 weeks)</li>
+                    <li>Prolific reproduction (hundreds of offspring)</li>
+                    <li>Only 4 chromosome pairs (easy to study)</li>
+                    <li>Cheap and easy to maintain</li>
+                </ul>
+
+                <h3>The Critical Discovery (May 1910)</h3>
+                <p>After two years with no significant results, Morgan found <strong>one white-eyed male</strong> fly among thousands of normal red-eyed flies. This spontaneous mutation would change genetics forever.</p>
+
+                <h3>The Breeding Experiments</h3>
+                <p><strong>Step 1:</strong> White-eyed male × Red-eyed females → ALL F₁ offspring were red-eyed (white is recessive)</p>
+                
+                <p><strong>Step 2:</strong> F₁ × F₁ → F₂ produced white-eyed flies, but <strong>ONLY in males</strong>!</p>
+                
+                <p>This was impossible to explain by autosomal inheritance. Morgan concluded the white-eye gene was located <strong>on the X chromosome</strong> — the first sex-linked gene ever identified.</p>
+
+                <div class="info-box">
+                    <div class="info-box-title">📄 Historic Publication</div>
+                    <p>Morgan published his findings in <em>Science</em> in July 1910: "Sex Limited Inheritance in Drosophila." He named the allele <strong>"white" (w)</strong>.</p>
+                </div>
+
+                <h3>The Legacy</h3>
+                <p>Morgan's "Fly Room" produced four Nobel Laureates:</p>
+                <ul>
+                    <li><strong>Thomas Hunt Morgan</strong> (1933) — Chromosome theory</li>
+                    <li><strong>Alfred Sturtevant</strong> — Created first genetic map (1911)</li>
+                    <li><strong>Calvin Bridges</strong> — Proved chromosome theory</li>
+                    <li><strong>Hermann Muller</strong> (1946) — Radiation-induced mutations</li>
+                </ul>
+
+                <h3>Sex-Linked Inheritance Patterns</h3>
+                
+                <h4>X-Linked Recessive (Most Common)</h4>
+                <ul>
+                    <li>Males are <strong>hemizygous</strong> (only one X) — one recessive allele causes the trait</li>
+                    <li>Females need two copies to express the trait</li>
+                    <li><strong>Examples:</strong> Color blindness, Hemophilia A and B, Duchenne muscular dystrophy</li>
+                    <li><strong>Pattern:</strong> Affected grandfather → Carrier daughter → Affected grandson (criss-cross inheritance)</li>
+                </ul>
+
+                <h4>X-Linked Dominant</h4>
+                <ul>
+                    <li>One copy causes expression in either sex</li>
+                    <li><strong>Examples:</strong> Rett syndrome, Hypophosphatemic rickets</li>
+                    <li>Affected fathers pass to ALL daughters but NO sons</li>
+                </ul>
+
+                <h4>Y-Linked (Holandric)</h4>
+                <ul>
+                    <li>Only males affected</li>
+                    <li>Passed from father to ALL sons</li>
+                    <li><strong>Examples:</strong> SRY gene (sex determination), Y-chromosome infertility factors</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📝 Probability Problem</div>
+                    <p>A color-blind man (X<sup>n</sup>Y) marries a woman with normal vision whose father was color-blind. What is the probability their son is color-blind?</p>
+                    <p><strong>Answer:</strong> 50%. The mother is a carrier (X<sup>N</sup>X<sup>n</sup>). Sons receive either X<sup>N</sup> (normal) or X<sup>n</sup> (color-blind) with equal probability.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 13: Sex Chromosome Anatomy -->
+        <section id="topic13" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge chromosomal">Chromosomal Genetics</span>
+                <h2 class="section-title">13. Sex Chromosome Anatomy</h2>
+            </div>
+            <div class="section-content">
+                <h3>The X Chromosome</h3>
+                <ul>
+                    <li><strong>Size:</strong> ~155 million base pairs (Mb) — one of the largest human chromosomes</li>
+                    <li><strong>Genes:</strong> ~800–900 protein-coding genes</li>
+                    <li><strong>Structure:</strong> Short arm (Xp) and Long arm (Xq)</li>
+                    <li><strong>Pseudoautosomal Regions (PAR):</strong> PAR1 and PAR2 — regions shared with Y chromosome that undergo mandatory crossing over during meiosis</li>
+                </ul>
+
+                <h4>Notable X-Linked Genes</h4>
+                <ul>
+                    <li><strong>XIST:</strong> X-inactivation gene</li>
+                    <li><strong>FMR1:</strong> Fragile X syndrome (intellectual disability)</li>
+                    <li><strong>F8, F9:</strong> Hemophilia A and B</li>
+                    <li><strong>DMD:</strong> Duchenne muscular dystrophy</li>
+                </ul>
+
+                <h3>The Y Chromosome</h3>
+                <ul>
+                    <li><strong>Size:</strong> ~57 Mb — smallest human chromosome</li>
+                    <li><strong>Genes:</strong> ~70 protein-coding genes (mostly for sperm production and male development)</li>
+                    <li><strong>Structure:</strong> Very little recombination; mostly male-specific</li>
+                </ul>
+
+                <h4>Key Y-Chromosome Regions</h4>
+                <ul>
+                    <li><strong>SRY gene:</strong> Sex-determining Region Y — master switch for male development (located at Yp11.3)</li>
+                    <li><strong>AZF region:</strong> Azoospermia Factors (AZFa, AZFb, AZFc) — deletions cause male infertility</li>
+                    <li><strong>Ampliconic repeats:</strong> Palindromic sequences that allow gene conversion (self-repair mechanism)</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">🧬 Evolutionary Note</div>
+                    <p>The X and Y chromosomes evolved from a pair of autosomes approximately <strong>300 million years ago</strong>. The Y chromosome has lost most of its genes over time, retaining only those critical for male function.</p>
+                </div>
+
+                <h3>Sex Determination in Humans</h3>
+                <ul>
+                    <li><strong>XX:</strong> Female</li>
+                    <li><strong>XY:</strong> Male (SRY gene triggers male development)</li>
+                </ul>
+
+                <h3>Sex Chromosome Aneuploidies</h3>
+                <ul>
+                    <li><strong>XXY (Klinefelter syndrome):</strong> Male with extra X; tall stature, reduced fertility</li>
+                    <li><strong>XO (Turner syndrome):</strong> Female with one X; short stature, ovarian failure</li>
+                    <li><strong>XXX (Triple X):</strong> Female; often mild or no symptoms</li>
+                    <li><strong>XYY:</strong> Male; often tall, usually no major symptoms</li>
+                </ul>
+
+                <div class="diagram">
+                    <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <!-- X Chromosome -->
+                        <g transform="translate(50, 20)">
+                            <text x="70" y="-10" text-anchor="middle" fill="#00C9A7" font-weight="bold">X Chromosome</text>
+                            <path d="M70,0 L70,150" stroke="#00C9A7" stroke-width="12" stroke-linecap="round"/>
+                            <path d="M70,40 L20,40" stroke="#00C9A7" stroke-width="8" stroke-linecap="round"/>
+                            <text x="15" y="35" fill="#9BABBF" font-size="12">Xp</text>
+                            <text x="15" y="120" fill="#9BABBF" font-size="12">Xq</text>
+                            <circle cx="70" cy="75" r="8" fill="#F7B731"/>
+                            <text x="85" y="80" fill="#F7B731" font-size="10">XIST</text>
+                        </g>
+                        
+                        <!-- Y Chromosome -->
+                        <g transform="translate(250, 20)">
+                            <text x="50" y="-10" text-anchor="middle" fill="#FF6B6B" font-weight="bold">Y Chromosome</text>
+                            <path d="M50,0 L50,100" stroke="#FF6B6B" stroke-width="8" stroke-linecap="round"/>
+                            <text x="60" y="30" fill="#9BABBF" font-size="10">SRY</text>
+                            <circle cx="50" cy="25" r="5" fill="#FF6B6B"/>
+                            <text x="60" y="60" fill="#9BABBF" font-size="10">AZF</text>
+                            <rect x="45" y="50" width="10" height="20" fill="#FF6B6B"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 14: X-Inactivation -->
+        <section id="topic14" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge chromosomal">Chromosomal Genetics</span>
+                <h2 class="section-title">14. X-Inactivation (Lyon Hypothesis)</h2>
+            </div>
+            <div class="section-content">
+                <h3>Mary Lyon's Discovery (1961)</h3>
+                <p>British geneticist <strong>Mary Lyon</strong> proposed that in female mammals, one X chromosome is randomly inactivated in each somatic cell during early embryonic development. This ensures <strong>dosage compensation</strong> — equal gene expression between XX females and XY males.</p>
+
+                <h3>The Mechanism</h3>
+                <ol style="margin-left: 1.5rem; color: var(--text-secondary);">
+                    <li><strong>Early embryo (~Day 12):</strong> Both X chromosomes are active</li>
+                    <li><strong>Random choice:</strong> In each cell, one X is randomly chosen for inactivation (maternal or paternal)</li>
+                    <li><strong>XIST activation:</strong> The <strong>XIST gene</strong> on the inactivated X produces XIST RNA</li>
+                    <li><strong>Coating:</strong> XIST RNA coats the entire chromosome</li>
+                    <li><strong>Silencing:</strong> Histone methylation and DNA methylation silence most genes</li>
+                    <li><strong>Condensation:</strong> The inactivated X condenses into a <strong>Barr body</strong> (visible as a dark spot in the nucleus)</li>
+                    <li><strong>Clonal inheritance:</strong> All daughter cells maintain the same inactive X</li>
+                </ol>
+
+                <div class="info-box">
+                    <div class="info-box-title">🔬 Result: Females are Mosaics</div>
+                    <p>Because X-inactivation is random and clonal, females are <strong>genetic mosaics</strong> — different cells express different X-linked alleles. This has important medical implications.</p>
+                </div>
+
+                <h3>Classic Example: Calico Cats</h3>
+                <p>Calico and tortoiseshell cats demonstrate X-inactivation beautifully:</p>
+                <ul>
+                    <li>Coat color gene is on the X chromosome</li>
+                    <li><strong>X<sup>O</sup>:</strong> Orange allele</li>
+                    <li><strong>X<sup>B</sup>:</strong> Black allele</li>
+                    <li><strong>Female (X<sup>O</sup>X<sup>B</sup>):</strong> Random inactivation creates patches of orange and black fur</li>
+                    <li><strong>Why almost exclusively female?</strong> Males (XY) have only one X, so can only be orange OR black, not both</li>
+                </ul>
+
+                <div class="info-box did-you-know">
+                    <div class="info-box-title">🐱 Rare Male Calicos</div>
+                    <p>Male calico cats exist but are extremely rare (1 in 3,000). They are typically <strong>XXY</strong> (Klinefelter syndrome), giving them two X chromosomes.</p>
+                </div>
+
+                <h3>Escape from Inactivation</h3>
+                <p>Approximately <strong>15–25%</strong> of X-linked genes <strong>escape inactivation</strong>, particularly genes in the pseudoautosomal regions (PAR). This is why X-chromosome aneuploidies cause symptoms despite inactivation.</p>
+
+                <h3>Medical Relevance</h3>
+                
+                <h4>Skewed X-Inactivation</h4>
+                <p>Carrier females for X-linked diseases can show mild symptoms if X-inactivation is <strong>skewed</strong> — if more cells inactivate the healthy X than the mutant X.</p>
+
+                <h4>Turner Syndrome (XO)</h4>
+                <p>Females with only one X chromosome have no Barr body. They experience developmental issues because some genes that normally escape inactivation are now present in only one copy.</p>
+
+                <h4>Klinefelter Syndrome (XXY)</h4>
+                <p>Males with XXY have <strong>one Barr body</strong> (number of Barr bodies = number of X chromosomes − 1).</p>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📊 Barr Body Count</div>
+                    <ul>
+                        <li>XX female: 1 Barr body</li>
+                        <li>XY male: 0 Barr bodies</li>
+                        <li>XXY (Klinefelter): 1 Barr body</li>
+                        <li>XXX (Triple X): 2 Barr bodies</li>
+                        <li>XO (Turner): 0 Barr bodies</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 15: Lethal Genes -->
+        <section id="topic15" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge advanced">Advanced Genetics</span>
+                <h2 class="section-title">15. Lethal Genes</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p>A <strong>lethal allele</strong> is a gene variant that <strong>causes death</strong> when present in a certain dosage (usually homozygous). Lethal alleles modify expected Mendelian ratios.</p>
+
+                <h3>Recessive Lethal Alleles</h3>
+                <p>Death occurs only in the <strong>homozygous recessive</strong> state.</p>
+
+                <div class="info-box example">
+                    <div class="info-box-title">🐭 Classic Example: Yellow Mice</div>
+                    <p>The yellow coat color allele (A<sup>y</sup>) in mice is dominant for coat color but lethal when homozygous:</p>
+                    <ul>
+                        <li><strong>A<sup>y</sup>A<sup>y</sup>:</strong> Dies as embryo (never born)</li>
+                        <li><strong>A<sup>y</sup>a:</strong> Yellow mouse (survives)</li>
+                        <li><strong>aa:</strong> Agouti (wild-type) mouse</li>
+                    </ul>
+                    <p><strong>Cross:</strong> A<sup>y</sup>a × A<sup>y</sup>a → Expected 1:2:1 → <strong>Actual living ratio: 2 yellow : 1 agouti</strong></p>
+                    <p>The 1/4 homozygous yellows die before birth, producing the hallmark <strong>2:1 ratio</strong> among survivors.</p>
+                </div>
+
+                <h3>Dominant Lethal Alleles</h3>
+                <p>Death occurs even with <strong>one copy</strong> of the allele.</p>
+
+                <h4>Examples:</h4>
+                <ul>
+                    <li><strong>Huntington's disease:</strong> A "delayed lethal" — symptoms appear in middle age, after reproduction has occurred, allowing the allele to persist</li>
+                    <li><strong>Achondroplasia:</strong> Heterozygotes (Aa) have dwarfism; homozygous dominant (AA) die at birth</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📝 Achondroplasia Cross</div>
+                    <p>Aa (dwarf) × Aa (dwarf) →</p>
+                    <ul>
+                        <li>Expected: 1 AA : 2 Aa : 1 aa</li>
+                        <li>AA dies → <strong>Living ratio: 2 dwarfs : 1 normal</strong></li>
+                    </ul>
+                </div>
+
+                <h3>Conditional Lethals</h3>
+                <p>Lethal only under specific environmental conditions:</p>
+                <ul>
+                    <li><strong>Temperature-sensitive alleles:</strong> Lethal at high temperatures, viable at low temperatures (used in Drosophila research)</li>
+                    <li><strong>Diet-dependent:</strong> PKU (phenylketonuria) is lethal only with normal diet; manageable with phenylalanine-free diet</li>
+                </ul>
+
+                <h3>Why Are Lethal Alleles Maintained?</h3>
+                
+                <h4>Heterozygote Advantage</h4>
+                <p>The classic example is <strong>sickle cell disease</strong>:</p>
+                <ul>
+                    <li><strong>Hb<sup>S</sup>Hb<sup>S</sup>:</strong> Sickle cell disease (often lethal without treatment)</li>
+                    <li><strong>Hb<sup>A</sup>Hb<sup>S</sup>:</strong> Sickle cell trait — protected against malaria!</li>
+                    <li><strong>Hb<sup>A</sup>Hb<sup>A</sup>:</strong> Normal — susceptible to malaria</li>
+                </ul>
+                <p>In malaria-endemic regions, heterozygotes have a survival advantage, maintaining the lethal allele in the population.</p>
+
+                <h4>Mutation-Selection Balance</h4>
+                <p>New mutations continually introduce lethal alleles, balancing their removal by natural selection.</p>
+
+                <div class="info-box">
+                    <div class="info-box-title">🔑 Key Diagnostic</div>
+                    <p>A <strong>2:1 ratio</strong> instead of the expected 3:1 in a monohybrid cross is the hallmark of a recessive lethal allele.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 16: Linked Genes -->
+        <section id="topic16" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge advanced">Advanced Genetics</span>
+                <h2 class="section-title">16. Linked Genes</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p><strong>Linked genes</strong> are genes located on the <strong>same chromosome</strong>. They do <strong>NOT</strong> follow Mendel's Law of Independent Assortment because they tend to be inherited together.</p>
+
+                <h3>Types of Linkage</h3>
+                
+                <h4>Complete Linkage</h4>
+                <p>Genes are so close together that crossing over never occurs between them. They are always inherited together.</p>
+
+                <h4>Incomplete Linkage (Most Common)</h4>
+                <p>Crossing over occasionally separates linked genes, producing <strong>recombinant</strong> offspring.</p>
+
+                <h3>Crossing Over</h3>
+                <ul>
+                    <li><strong>When:</strong> Prophase I of meiosis</li>
+                    <li><strong>What:</strong> Exchange of genetic material between non-sister chromatids of homologous chromosomes</li>
+                    <li><strong>Result:</strong> New allele combinations (recombinants)</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">🔬 Recombination Frequency</div>
+                    <p><strong>RF = (Recombinant offspring / Total offspring) × 100%</strong></p>
+                    <ul>
+                        <li>RF = 0%: Completely linked</li>
+                        <li>RF = 50%: Unlinked (independent assortment)</li>
+                        <li>RF between 0-50%: Linked with varying distances</li>
+                    </ul>
+                </div>
+
+                <h3>Chromosome Mapping</h3>
+                <p>Alfred Sturtevant, working in Morgan's lab, realized that recombination frequency could be used to map gene positions:</p>
+                <ul>
+                    <li><strong>1% RF = 1 centimorgan (cM) = 1 map unit</strong></li>
+                    <li>Genes farther apart have higher recombination frequencies</li>
+                    <li><strong>Three-point crosses</strong> determine gene order and distances</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📝 Gene Order Problem</div>
+                    <p>Given:</p>
+                    <ul>
+                        <li>Genes A and B: 15% recombination (15 cM)</li>
+                        <li>Genes B and C: 10% recombination (10 cM)</li>
+                        <li>Genes A and C: 25% recombination (25 cM)</li>
+                    </ul>
+                    <p><strong>Gene order:</strong> A — B — C (because 15 + 10 = 25)</p>
+                </div>
+
+                <h3>Coupling vs. Repulsion</h3>
+                <ul>
+                    <li><strong>Coupling (cis):</strong> Both dominant alleles on same chromosome (AB/ab)</li>
+                    <li><strong>Repulsion (trans):</strong> Dominant alleles on opposite chromosomes (Ab/aB)</li>
+                </ul>
+
+                <h3>Morgan's Classic Experiment</h3>
+                <p>Morgan studied linkage in Drosophila using:</p>
+                <ul>
+                    <li><strong>Body color:</strong> Gray (B) dominant to black (b)</li>
+                    <li><strong>Wing type:</strong> Normal (V) dominant to vestigial (v)</li>
+                </ul>
+                <p>These genes are on the same chromosome and showed linkage — parental combinations were more frequent than recombinants.</p>
+
+                <div class="info-box">
+                    <div class="info-box-title">📊 Coefficient of Coincidence</div>
+                    <p>The <strong>coefficient of coincidence (COC)</strong> compares observed double crossovers to expected double crossovers:</p>
+                    <p class="mono">COC = Observed double crossovers / Expected double crossovers</p>
+                    <p><strong>Interference = 1 − COC</strong> (measures how one crossover affects nearby crossovers)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Topic 17: Polygenic Inheritance -->
+        <section id="topic17" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge advanced">Advanced Genetics</span>
+                <h2 class="section-title">17. Polygenic Inheritance</h2>
+            </div>
+            <div class="section-content">
+                <h3>Definition</h3>
+                <p><strong>Polygenic inheritance</strong> occurs when a trait is controlled by <strong>two or more genes</strong>, each contributing a small, additive effect. These traits show <strong>continuous variation</strong> rather than discrete categories.</p>
+
+                <h3>Characteristics of Polygenic Traits</h3>
+                <ul>
+                    <li><strong>Continuous variation:</strong> Bell-curve (normal) distribution in populations</li>
+                    <li><strong>Many intermediate phenotypes:</strong> No clear categories</li>
+                    <li><strong>Multifactorial:</strong> Highly influenced by environment</li>
+                    <li><strong>Quantitative:</strong> Measurable on a continuum</li>
+                </ul>
+
+                <h3>Classic Example: Human Skin Color</h3>
+                <p>Skin color is controlled by at least <strong>6 major genes</strong>, including:</p>
+                <ul>
+                    <li><strong>OCA2:</strong> Melanosome pH regulation</li>
+                    <li><strong>MC1R:</strong> Melanocortin receptor</li>
+                    <li><strong>SLC24A5, SLC45A2:</strong> Melanin synthesis</li>
+                    <li><strong>TYRP1:</strong> Tyrosinase-related protein</li>
+                    <li><strong>ASIP:</strong> Agouti signaling protein</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📊 Simple 2-Gene Model</div>
+                    <p>With 2 genes (A and B), each with additive effects:</p>
+                    <ul>
+                        <li>4 dominant alleles (AABB): Darkest</li>
+                        <li>3 dominant alleles: Dark</li>
+                        <li>2 dominant alleles: Intermediate</li>
+                        <li>1 dominant allele: Light</li>
+                        <li>0 dominant alleles (aabb): Lightest</li>
+                    </ul>
+                    <p><strong>5 phenotypic classes</strong> from 2 genes</p>
+                </div>
+
+                <h3>Other Examples</h3>
+                <ul>
+                    <li><strong>Human height:</strong> ~700 SNPs identified; heritability ~80%</li>
+                    <li><strong>Intelligence:</strong> Highly polygenic, thousands of loci</li>
+                    <li><strong>Wheat kernel color:</strong> Nilsson-Ehle's 2-gene model (15:1 ratio)</li>
+                    <li><strong>Eye color:</strong> Multiple genes beyond simple brown/blue</li>
+                    <li><strong>Body weight, blood pressure, diabetes risk</strong></li>
+                </ul>
+
+                <h3>Quantitative Trait Loci (QTL)</h3>
+                <p><strong>QTL</strong> are genomic regions associated with variation in quantitative traits. QTL mapping identifies chromosomal regions that contribute to polygenic traits.</p>
+
+                <h3>Genome-Wide Association Studies (GWAS)</h3>
+                <p>Modern GWAS scan the entire genome to identify genetic variants associated with polygenic traits:</p>
+                <ul>
+                    <li>Compare thousands of individuals with and without a trait</li>
+                    <li>Identify SNPs (single nucleotide polymorphisms) that are more common in affected individuals</li>
+                    <li>For height, GWAS has identified <strong>700+ significant loci</strong></li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">⚠️ Missing Heritability</div>
+                    <p>Despite identifying hundreds of loci, GWAS often explains only a fraction of the total heritability estimated from twin studies. This "missing heritability" may be due to:</p>
+                    <ul>
+                        <li>Rare variants not captured by GWAS</li>
+                        <li>Gene-gene interactions (epistasis)</li>
+                        <li>Gene-environment interactions</li>
+                        <li>Epigenetic factors</li>
+                    </ul>
+                </div>
+
+                <h3>Norm of Reaction</h3>
+                <p>The <strong>norm of reaction</strong> describes how a genotype's phenotype varies across different environments. For polygenic traits, the environment can dramatically shift the phenotype:</p>
+                <ul>
+                    <li>Nutrition affects height</li>
+                    <li>Sun exposure affects skin color</li>
+                    <li>Education affects measured intelligence</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Topic 18: Pedigree Analysis -->
+        <section id="topic18" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge advanced">Advanced Genetics</span>
+                <h2 class="section-title">18. Pedigree Analysis</h2>
+            </div>
+            <div class="section-content">
+                <h3>Standard Pedigree Symbols</h3>
+                <div class="diagram">
+                    <svg viewBox="0 0 500 150" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Male -->
+                        <rect x="20" y="20" width="40" height="40" fill="none" stroke="#FAFAFA" stroke-width="2"/>
+                        <text x="40" y="80" text-anchor="middle" fill="#9BABBF" font-size="12">Male</text>
+                        
+                        <!-- Female -->
+                        <circle cx="120" cy="40" r="20" fill="none" stroke="#FAFAFA" stroke-width="2"/>
+                        <text x="120" y="80" text-anchor="middle" fill="#9BABBF" font-size="12">Female</text>
+                        
+                        <!-- Affected Male -->
+                        <rect x="200" y="20" width="40" height="40" fill="#00C9A7" stroke="#00C9A7" stroke-width="2"/>
+                        <text x="220" y="80" text-anchor="middle" fill="#9BABBF" font-size="12">Affected</text>
+                        
+                        <!-- Carrier -->
+                        <circle cx="320" cy="40" r="20" fill="none" stroke="#F7B731" stroke-width="2"/>
+                        <line x1="305" y1="40" x2="335" y2="40" stroke="#F7B731" stroke-width="2"/>
+                        <text x="320" y="80" text-anchor="middle" fill="#9BABBF" font-size="12">Carrier</text>
+                        
+                        <!-- Mating -->
+                        <rect x="400" y="20" width="40" height="40" fill="none" stroke="#FAFAFA" stroke-width="2"/>
+                        <line x1="440" y1="40" x2="460" y2="40" stroke="#FAFAFA" stroke-width="2"/>
+                        <circle cx="480" cy="40" r="20" fill="none" stroke="#FAFAFA" stroke-width="2"/>
+                        <text x="440" y="80" text-anchor="middle" fill="#9BABBF" font-size="12">Mating</text>
+                    </svg>
+                </div>
+
+                <h3>Symbol Key</h3>
+                <ul>
+                    <li><strong>Square:</strong> Male</li>
+                    <li><strong>Circle:</strong> Female</li>
+                    <li><strong>Filled (shaded):</strong> Affected individual</li>
+                    <li><strong>Half-filled:</strong> Carrier (heterozygous)</li>
+                    <li><strong>Horizontal line:</strong> Mating pair</li>
+                    <li><strong>Vertical line:</strong> Offspring</li>
+                    <li><strong>Double horizontal line:</strong> Consanguineous mating (related individuals)</li>
+                    <li><strong>Diamond:</strong> Sex unknown</li>
+                </ul>
+
+                <h3>Determining Inheritance Patterns</h3>
+
+                <h4>Autosomal Dominant (AD)</h4>
+                <ul>
+                    <li>✓ Affected in <strong>every generation</strong> (vertical transmission)</li>
+                    <li>✓ Both sexes equally affected</li>
+                    <li>✓ Affected individual has at least one affected parent</li>
+                    <li>✓ Unaffected individuals do not transmit the trait</li>
+                    <li><strong>Examples:</strong> Huntington's disease, Marfan syndrome, Achondroplasia</li>
+                </ul>
+
+                <h4>Autosomal Recessive (AR)</h4>
+                <ul>
+                    <li>✓ Can <strong>skip generations</strong></li>
+                    <li>✓ Both sexes equally affected</li>
+                    <li>✓ Affected child can have two unaffected (carrier) parents</li>
+                    <li>✓ Consanguineous marriages increase frequency</li>
+                    <li><strong>Examples:</strong> Cystic fibrosis, PKU, Sickle cell disease</li>
+                </ul>
+
+                <h4>X-Linked Recessive (XR)</h4>
+                <ul>
+                    <li>✓ <strong>Predominantly affects males</strong></li>
+                    <li>✓ Affected males born to carrier females</li>
+                    <li>✓ <strong>No father-to-son transmission</strong> (fathers pass Y to sons)</li>
+                    <li>✓ Criss-cross inheritance (grandfather → daughter → grandson)</li>
+                    <li><strong>Examples:</strong> Hemophilia A, Duchenne muscular dystrophy, Red-green color blindness</li>
+                </ul>
+
+                <h4>X-Linked Dominant (XD)</h4>
+                <ul>
+                    <li>✓ Affected fathers pass to <strong>ALL daughters but NO sons</strong></li>
+                    <li>✓ Females more commonly affected (2:1 ratio)</li>
+                    <li>✓ Every affected person has an affected parent</li>
+                    <li><strong>Examples:</strong> Rett syndrome, X-linked hypophosphatemia</li>
+                </ul>
+
+                <h4>Y-Linked (Holandric)</h4>
+                <ul>
+                    <li>✓ <strong>Only males affected</strong></li>
+                    <li>✓ <strong>ALL sons</strong> of affected father are affected</li>
+                    <li>✓ Never transmitted through females</li>
+                    <li><strong>Examples:</strong> SRY mutations, Y-linked hearing loss</li>
+                </ul>
+
+                <div class="info-box example">
+                    <div class="info-box-title">📝 Practice Problem</div>
+                    <p>An affected father (X<sup>D</sup>Y) with an X-linked dominant disorder marries an unaffected woman. What fraction of daughters will be affected?</p>
+                    <p><strong>Answer:</strong> 100%. Fathers always pass their X chromosome to daughters, so all daughters receive X<sup>D</sup> and are affected.</p>
+                </div>
+
+                <h3>Calculating Probabilities</h3>
+                <p>When analyzing pedigrees, use probability rules:</p>
+                <ul>
+                    <li><strong>Product rule:</strong> Probability of independent events occurring together = multiply individual probabilities</li>
+                    <li><strong>Sum rule:</strong> Probability of either of two mutually exclusive events = add individual probabilities</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">🔍 Analysis Strategy</div>
+                    <ol style="margin-left: 1.5rem; color: var(--text-secondary);">
+                        <li>Check if trait affects one sex more → suggests sex-linkage</li>
+                        <li>Check for father-to-son transmission → rules out X-linked</li>
+                        <li>Check if trait appears every generation → suggests dominant</li>
+                        <li>Check if unaffected parents have affected children → suggests recessive</li>
+                        <li>Look for consanguinity → suggests rare recessive</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz" class="fade-in">
+            <div class="section-header">
+                <span class="section-badge">Assessment</span>
+                <h2 class="section-title">📝 Genetics Quiz</h2>
+            </div>
+            <div class="quiz-section">
+                <div class="quiz-landing" id="quizLanding">
+                    <h3 style="font-size: 2rem; margin-bottom: 1rem;">Test Your Knowledge</h3>
+                    <p style="color: var(--text-secondary);">Select a topic and difficulty level to begin</p>
+                    
+                    <div class="quiz-grid" id="quizTopicGrid">
+                        <!-- Generated by JavaScript -->
+                    </div>
+
+                    <div class="difficulty-selector">
+                        <button class="difficulty-btn selected" data-difficulty="easy">Easy (30s)</button>
+                        <button class="difficulty-btn" data-difficulty="medium">Medium (20s)</button>
+                        <button class="difficulty-btn" data-difficulty="hard">Hard (15s)</button>
+                    </div>
+
+                    <button class="btn btn-primary" id="startQuizBtn" onclick="startQuiz()" style="margin-top: 2rem;">
+                        Start Quiz →
+                    </button>
+                </div>
+
+                <div class="quiz-active" id="quizActive" style="display: none;">
+                    <div class="quiz-header">
+                        <div class="quiz-progress" id="quizProgress">Question 1 of 10</div>
+                        <div class="quiz-timer" id="quizTimer">30</div>
+                    </div>
+
+                    <div class="quiz-question" id="quizQuestion">
+                        <!-- Question text -->
+                    </div>
+
+                    <div class="quiz-options" id="quizOptions">
+                        <!-- Options generated by JavaScript -->
+                    </div>
+
+                    <div class="quiz-explanation" id="quizExplanation" style="display: none;">
+                        <!-- Explanation shown after answering -->
+                    </div>
+
+                    <button class="btn btn-primary" id="nextQuestionBtn" onclick="nextQuestion()" style="margin-top: 1.5rem; display: none;">
+                        Next Question →
+                    </button>
+                </div>
+
+                <div class="quiz-results" id="quizResults" style="display: none;">
+                    <div class="quiz-score" id="quizScore">8/10</div>
+                    <div class="quiz-score-breakdown" id="quizScoreBreakdown">
+                        You scored 80% on Mendelian Genetics
+                    </div>
+                    <div class="hero-buttons" style="justify-content: center;">
+                        <button class="btn btn-primary" onclick="restartQuiz()">Try Again</button>
+                        <button class="btn btn-secondary" onclick="showQuizLanding()">Change Topic</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>🧬 GenEdu</h4>
+                <p>A comprehensive genetics education platform designed to make the science of inheritance accessible, engaging, and scientifically accurate. From Mendel's pioneering work to modern molecular genetics.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="#topic1">Mendelian Genetics</a></li>
+                    <li><a href="#topic12">Sex-Linked Genes</a></li>
+                    <li><a href="#topic18">Pedigree Analysis</a></li>
+                    <li><a href="#quiz">Take the Quiz</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Sources</h4>
+                <p>Content based on Mendel (1866), Morgan (1910), Lyon (1961), and modern molecular genetics resources including NCBI, Khan Academy, and Nature Scitable.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 GenEdu — Genetics Education Platform. Built for learning.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // ============================================
+        // THEME TOGGLE
+        // ============================================
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            html.setAttribute('data-theme', 'light');
+            themeToggle.textContent = '🌙';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (html.getAttribute('data-theme') === 'light') {
+                html.removeAttribute('data-theme');
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light');
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // ============================================
+        // MOBILE NAVIGATION
+        // ============================================
+        const navToggle = document.getElementById('navToggle');
+        const nav = document.getElementById('nav');
+
+        navToggle.addEventListener('click', () => {
+            nav.classList.toggle('open');
+        });
+
+        // Close nav when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!nav.contains(e.target) && !navToggle.contains(e.target)) {
+                nav.classList.remove('open');
+            }
+        });
+
+        // ============================================
+        // SCROLL PROGRESS BAR
+        // ============================================
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        });
+
+        // ============================================
+        // SCROLLSPY NAVIGATION
+        // ============================================
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // ============================================
+        // FADE-IN ANIMATION (IntersectionObserver)
+        // ============================================
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(section => {
+            observer.observe(section);
+        });
+
+        // ============================================
+        // PUNNETT SQUARE GENERATOR
+        // ============================================
+        function generatePunnett() {
+            const p1a1 = document.getElementById('parent1Allele1').value || 'T';
+            const p1a2 = document.getElementById('parent1Allele2').value || 't';
+            const p2a1 = document.getElementById('parent2Allele1').value || 'T';
+            const p2a2 = document.getElementById('parent2Allele2').value || 't';
+
+            // Update headers
+            document.getElementById('p1a1').textContent = p1a1;
+            document.getElementById('p1a2').textContent = p1a2;
+            document.getElementById('p2a1').textContent = p2a1;
+            document.getElementById('p2a2').textContent = p2a2;
+
+            // Generate offspring genotypes
+            const genotypes = [
+                sortAlleles(p1a1 + p2a1),
+                sortAlleles(p1a1 + p2a2),
+                sortAlleles(p1a2 + p2a1),
+                sortAlleles(p1a2 + p2a2)
+            ];
+
+            document.getElementById('cell00').textContent = genotypes[0];
+            document.getElementById('cell01').textContent = genotypes[1];
+            document.getElementById('cell10').textContent = genotypes[2];
+            document.getElementById('cell11').textContent = genotypes[3];
+
+            // Highlight different genotypes
+            document.querySelectorAll('.punnett-cell.result').forEach(cell => {
+                cell.classList.remove('highlighted');
+            });
+            
+            const uniqueGenotypes = [...new Set(genotypes)];
+            uniqueGenotypes.forEach(gen => {
+                document.querySelectorAll('.punnett-cell.result').forEach(cell => {
+                    if (cell.textContent === gen) {
+                        cell.classList.add('highlighted');
+                    }
+                });
+            });
+        }
+
+        function sortAlleles(alleles) {
+            // Capital letters first (dominant before recessive)
+            const arr = alleles.split('');
+            arr.sort((a, b) => {
+                if (a === a.toUpperCase() && b === b.toLowerCase()) return -1;
+                if (a === a.toLowerCase() && b === b.toUpperCase()) return 1;
+                return 0;
+            });
+            return arr.join('');
+        }
+
+        // ============================================
+        // QUIZ SYSTEM
+        // ============================================
+        const quizTopics = [
+            { id: 1, name: 'Mendelian Genetics' },
+            { id: 2, name: 'Monohybrid Cross' },
+            { id: 3, name: 'Test Cross' },
+            { id: 4, name: 'Back Cross' },
+            { id: 5, name: 'Polyhybrid Cross' },
+            { id: 6, name: "Mendel's Laws" },
+            { id: 7, name: 'Incomplete Dominance' },
+            { id: 8, name: 'Codominance' },
+            { id: 9, name: 'Multiple Alleles' },
+            { id: 10, name: 'Sex-Influenced Traits' },
+            { id: 11, name: 'Sex-Limited Traits' },
+            { id: 12, name: 'Sex-Linked Genes' },
+            { id: 13, name: 'Sex Chromosome Anatomy' },
+            { id: 14, name: 'X-Inactivation' },
+            { id: 15, name: 'Lethal Genes' },
+            { id: 16, name: 'Linked Genes' },
+            { id: 17, name: 'Polygenic Inheritance' },
+            { id: 18, name: 'Pedigree Analysis' }
+        ];
+
+        let currentTopic = null;
+        let currentDifficulty = 'easy';
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timer = null;
+        let timeRemaining = 30;
+
+        const timeLimits = {
+            easy: 30,
+            medium: 20,
+            hard: 15
+        };
+
+        // Quiz Questions Database (180 questions - 10 per topic)
+        const quizQuestions = {
+            1: [ // Mendelian Genetics
+                { id: 'q1_1', difficulty: 'easy', question: 'What organism did Gregor Mendel primarily use in his genetics experiments?', options: ['Fruit flies', 'Pea plants', 'Mice', 'Corn'], correct: 1, explanation: 'Mendel worked with Pisum sativum (garden peas) for 8 years (1856–1863).' },
+                { id: 'q1_2', difficulty: 'easy', question: 'What term describes an organism with two identical alleles for a gene?', options: ['Heterozygous', 'Codominant', 'Homozygous', 'Hemizygous'], correct: 2, explanation: 'Homozygous means having two identical alleles (e.g., TT or tt).' },
+                { id: 'q1_3', difficulty: 'easy', question: 'In genetics, the physical expression of a genotype is called the...', options: ['Allele', 'Locus', 'Genotype', 'Phenotype'], correct: 3, explanation: 'Phenotype refers to the observable physical or biochemical characteristics.' },
+                { id: 'q1_4', difficulty: 'medium', question: "Mendel's work was published in 1866 but was largely ignored until it was independently rediscovered in which year?", options: ['1890', '1900', '1910', '1920'], correct: 1, explanation: 'Mendel was rediscovered in 1900 by de Vries, Correns, and von Tschermak.' },
+                { id: 'q1_5', difficulty: 'medium', question: 'How many traits did Mendel study in pea plants?', options: ['3', '5', '7', '9'], correct: 2, explanation: 'Mendel studied 7 distinct traits: seed shape, seed color, pod shape, pod color, flower color, flower position, and stem height.' },
+                { id: 'q1_6', difficulty: 'medium', question: 'Which of the seven pea traits showed "round" as the dominant phenotype?', options: ['Seed color', 'Pod shape', 'Seed shape', 'Stem height'], correct: 2, explanation: 'Round seed shape (R) is dominant over wrinkled (r).' },
+                { id: 'q1_7', difficulty: 'medium', question: 'An organism with genotype Aa is described as...', options: ['Homozygous dominant', 'Homozygous recessive', 'Heterozygous', 'Hemizygous'], correct: 2, explanation: 'Heterozygous means having two different alleles for a gene.' },
+                { id: 'q1_8', difficulty: 'hard', question: "Why did Mendel's results appear so 'clean' compared to most genetic studies?", options: ['He had advanced laboratory equipment', 'The 7 pea traits he chose happen to be on separate chromosomes', 'He falsified some data', 'Pea plants have no crossover'], correct: 1, explanation: 'The 7 traits Mendel studied are on different chromosomes (or far apart), so they assorted independently.' },
+                { id: 'q1_9', difficulty: 'hard', question: "If a recessive allele is represented as 'a', what is the genotype of a carrier who does not show the trait?", options: ['AA', 'Aa', 'aa', 'aA (same as Aa)'], correct: 1, explanation: 'A carrier is heterozygous (Aa) — they carry the recessive allele but it is masked by the dominant A.' },
+                { id: 'q1_10', difficulty: 'hard', question: 'Which three scientists independently rediscovered Mendel\'s laws in 1900?', options: ['Morgan, Sturtevant, Bridges', 'de Vries, Correns, von Tschermak', 'Watson, Crick, Franklin', 'Darwin, Lamarck, Weismann'], correct: 1, explanation: 'Hugo de Vries, Carl Correns, and Erich von Tschermak independently rediscovered Mendel in 1900.' }
+            ],
+            2: [ // Monohybrid Cross
+                { id: 'q2_1', difficulty: 'easy', question: 'In a monohybrid cross, how many traits are being studied?', options: ['One', 'Two', 'Three', 'Four'], correct: 0, explanation: 'Monohybrid means one trait (mono = one, hybrid = mixed).' },
+                { id: 'q2_2', difficulty: 'easy', question: 'What is the phenotypic ratio in the F₂ generation of a monohybrid cross?', options: ['1:2:1', '3:1', '9:3:3:1', '1:1'], correct: 1, explanation: 'The classic monohybrid F₂ ratio is 3 dominant : 1 recessive.' },
+                { id: 'q2_3', difficulty: 'easy', question: 'What is a Punnett square used for?', options: ['Measuring chromosome length', 'Predicting offspring genotype ratios', 'Identifying mutations', 'Drawing pedigrees'], correct: 1, explanation: 'Punnett squares predict the probability of different genotypes in offspring.' },
+                { id: 'q2_4', difficulty: 'medium', question: 'If TT (tall) is crossed with tt (short), what is the genotype of ALL F₁ offspring?', options: ['TT', 'tt', 'Tt', '50% TT, 50% tt'], correct: 2, explanation: 'TT × tt produces all Tt offspring in the F₁ generation.' },
+                { id: 'q2_5', difficulty: 'medium', question: 'In the F₂ generation of a Tt × Tt cross, what is the genotypic ratio?', options: ['3:1', '1:1', '1:2:1', '2:1:1'], correct: 2, explanation: 'Genotypic ratio is 1 TT : 2 Tt : 1 tt (1:2:1).' },
+                { id: 'q2_6', difficulty: 'medium', question: 'A Tt × tt cross is an example of which type of cross?', options: ['Monohybrid cross', 'Test cross', 'Back cross', 'Dihybrid cross'], correct: 0, explanation: 'This is a monohybrid cross that also functions as a test cross, yielding a 1:1 ratio.' },
+                { id: 'q2_7', difficulty: 'medium', question: 'In a monohybrid cross between two heterozygotes, what fraction of offspring are expected to be homozygous recessive?', options: ['1/4', '1/2', '3/4', '1/8'], correct: 0, explanation: 'In Aa × Aa, 1/4 of offspring are expected to be aa (homozygous recessive).' },
+                { id: 'q2_8', difficulty: 'hard', question: 'In a monohybrid cross (Aa × Aa), if 200 offspring are produced, how many are expected to be homozygous dominant (AA)?', options: ['25', '50', '100', '150'], correct: 1, explanation: '1/4 of 200 = 50 offspring expected to be AA.' },
+                { id: 'q2_9', difficulty: 'hard', question: "Which law of Mendel is directly demonstrated by the monohybrid cross?", options: ['Law of Independent Assortment', 'Law of Dominance', 'Law of Segregation', 'Law of Codominance'], correct: 2, explanation: 'The monohybrid cross demonstrates the Law of Segregation — alleles separate during gamete formation.' },
+                { id: 'q2_10', difficulty: 'hard', question: 'A plant with unknown genotype for flower color (dominant purple P_ vs recessive white pp) is crossed with a purple-flowered plant (PP). All 80 offspring are purple. What is the most likely genotype of the unknown plant?', options: ['PP', 'Pp', 'pp', 'Cannot be determined'], correct: 0, explanation: 'If the unknown were Pp, about half would be white. All purple suggests the unknown is PP.' }
+            ],
+            3: [ // Test Cross
+                { id: 'q3_1', difficulty: 'easy', question: 'What is the purpose of a test cross?', options: ['To produce hybrid offspring', 'To determine the unknown genotype of an organism', 'To introduce new mutations', 'To create inbred lines'], correct: 1, explanation: 'A test cross reveals whether an organism with dominant phenotype is homozygous or heterozygous.' },
+                { id: 'q3_2', difficulty: 'easy', question: 'A test cross always involves crossing with which genotype?', options: ['Homozygous dominant (AA)', 'Heterozygous (Aa)', 'Homozygous recessive (aa)', 'Any genotype'], correct: 2, explanation: 'The homozygous recessive reveals the unknown allele because it contributes only recessive alleles.' },
+                { id: 'q3_3', difficulty: 'easy', question: 'If a test cross produces ALL dominant phenotype offspring, the unknown parent is...', options: ['Heterozygous (Aa)', 'Homozygous recessive (aa)', 'Homozygous dominant (AA)', 'Cannot be determined'], correct: 2, explanation: 'All dominant offspring means the unknown parent could only contribute dominant alleles (AA).' },
+                { id: 'q3_4', difficulty: 'medium', question: 'If a test cross produces 50% dominant and 50% recessive offspring, the unknown parent genotype is...', options: ['AA', 'Aa', 'aa', 'aA'], correct: 1, explanation: 'A 1:1 ratio indicates the unknown parent is heterozygous (Aa).' },
+                { id: 'q3_5', difficulty: 'medium', question: 'A black rabbit is crossed with a white rabbit (bb). Of 20 offspring, 10 are black and 10 are white. What is the black rabbit\'s genotype?', options: ['BB', 'Bb', 'bb', 'Cannot be determined'], correct: 1, explanation: 'A 1:1 ratio in a test cross indicates the black rabbit is heterozygous (Bb).' },
+                { id: 'q3_6', difficulty: 'medium', question: 'In a test cross involving seed color (Y=yellow dominant, y=green recessive), an unknown yellow plant × yy produces 47 yellow and 53 green. The unknown plant is most likely...', options: ['YY', 'Yy', 'yy', 'YY or Yy equally likely'], correct: 1, explanation: 'Approximately 1:1 ratio indicates the unknown is heterozygous (Yy).' },
+                { id: 'q3_7', difficulty: 'medium', question: 'Why is the homozygous recessive used in a test cross rather than the homozygous dominant?', options: ['It is cheaper to obtain', 'It reveals the unknown allele because it contributes only recessive alleles', 'It produces more offspring', 'It is easier to identify phenotypically'], correct: 1, explanation: 'The homozygous recessive parent "reveals" whatever allele the unknown parent contributes.' },
+                { id: 'q3_8', difficulty: 'hard', question: 'A test cross of a tall pea plant (T?) with a short plant (tt) produces 128 tall and 0 short offspring. The probability that the tall parent is TT (not Tt) is approximately...', options: ['50%', '75%', 'Over 99%', 'Exactly 100%'], correct: 2, explanation: 'The probability that a Tt plant would produce 128 all-tall offspring is (0.5)^128 ≈ 0, so the plant is almost certainly TT.' },
+                { id: 'q3_9', difficulty: 'hard', question: 'Test crosses are used extensively in...', options: ['X-ray crystallography', 'Plant and animal breeding programs to identify carrier individuals', 'Gene therapy', 'PCR analysis'], correct: 1, explanation: 'Breeders use test crosses to identify carriers and eliminate unwanted recessive alleles.' },
+                { id: 'q3_10', difficulty: 'hard', question: 'If an organism is test-crossed and produces offspring in a 1:1:1:1 ratio for two traits, what does this indicate about the two genes?', options: ['They are linked', 'The parent is homozygous for both traits', 'The parent is heterozygous for both traits and genes are unlinked', 'Incomplete dominance is occurring'], correct: 2, explanation: 'A 1:1:1:1 ratio from a test cross indicates the parent is heterozygous for both traits (AaBb) and genes assort independently.' }
+            ],
+            4: [ // Back Cross
+                { id: 'q4_1', difficulty: 'easy', question: 'A backcross involves crossing a hybrid offspring back to...', options: ['Any unrelated organism', 'One of its parents or genetically similar organism', 'Only the homozygous recessive parent', 'An F₂ individual'], correct: 1, explanation: 'Backcross means crossing back to a parental genotype.' },
+                { id: 'q4_2', difficulty: 'easy', question: 'Backcrossing is most commonly used in...', options: ['Medical diagnosis', 'Agricultural plant and animal breeding', 'Chromosome staining', 'Gene sequencing'], correct: 1, explanation: 'Backcrossing is fundamental in breeding programs to introgress desirable traits.' },
+                { id: 'q4_3', difficulty: 'medium', question: 'An F₁ hybrid (Tt) is crossed back to the tall parent (TT). What is the expected offspring ratio?', options: ['3:1', '1:1', 'All Tt', '1/2 TT + 1/2 Tt'], correct: 3, explanation: 'Tt × TT produces 50% TT and 50% Tt (all tall phenotype).' },
+                { id: 'q4_4', difficulty: 'medium', question: 'Repeated backcrossing to a recurrent parent typically transfers how much of the recurrent parent\'s genome after 6 generations?', options: ['~50%', '~75%', '~98%', '~100%'], correct: 2, explanation: 'After n backcrosses: [(2^n - 1) / 2^n] × 100%. After 6: 98.4%.' },
+                { id: 'q4_5', difficulty: 'medium', question: 'What is the key difference between a test cross and a backcross?', options: ['Test cross uses homozygous dominant; backcross uses homozygous recessive', 'Test cross determines unknown genotype; backcross uses a parental genotype and may not be homozygous recessive', 'Backcross produces F₂ generation', 'There is no difference'], correct: 1, explanation: 'Test cross specifically uses homozygous recessive; backcross uses any parental genotype.' },
+                { id: 'q4_6', difficulty: 'medium', question: 'In wheat breeding, a disease-resistant wild variety is crossed with a high-yield cultivar. To recover yield characteristics while keeping resistance, breeders would...', options: ['Self-pollinate', 'Perform repeated backcrosses to the high-yield cultivar', 'Perform a test cross', 'Perform random mating'], correct: 1, explanation: 'Repeated backcrossing to the high-yield parent recovers yield while retaining the resistance gene.' },
+                { id: 'q4_7', difficulty: 'hard', question: 'After 3 backcross generations to the recurrent parent, approximately what percentage of the genome comes from the recurrent parent?', options: ['75%', '87.5%', '93.75%', '50%'], correct: 1, explanation: '(2³ - 1)/2³ = 7/8 = 87.5%' },
+                { id: 'q4_8', difficulty: 'hard', question: '"Marker-assisted backcrossing" refers to...', options: ['Using visible morphological markers', 'Using molecular DNA markers to identify desired backcross progeny faster', 'Using chromosome stains', 'A type of test cross'], correct: 1, explanation: 'Molecular markers speed up selection of progeny carrying the desired gene.' },
+                { id: 'q4_9', difficulty: 'hard', question: 'A tomato plant with disease resistance gene R (dominant) is backcrossed into a susceptible variety (rr) for 5 generations. The final plants are selfed. What fraction of selfed offspring are expected to be disease-resistant?', options: ['1/4', '3/4', '1/2', '1/8'], correct: 1, explanation: 'After backcrossing, plants are Rr. Selfing Rr × Rr → 3/4 resistant (RR or Rr).' },
+                { id: 'q4_10', difficulty: 'hard', question: 'Consomic strains in mouse genetics are created by...', options: ['Repeated backcrossing of a single chromosome from one strain into another background', 'Crossing two inbred strains', 'Random mutagenesis', 'CRISPR editing'], correct: 0, explanation: 'Consomic strains have one entire chromosome from a donor strain, created by repeated backcrossing.' }
+            ],
+            5: [ // Polyhybrid Cross
+                { id: 'q5_1', difficulty: 'easy', question: 'A dihybrid cross involves organisms that are heterozygous for how many traits?', options: ['One', 'Two', 'Three', 'Four'], correct: 1, explanation: 'Dihybrid means two traits (di = two).' },
+                { id: 'q5_2', difficulty: 'easy', question: 'What is the expected F₂ phenotypic ratio in a dihybrid cross?', options: ['3:1', '1:2:1', '9:3:3:1', '1:1:1:1'], correct: 2, explanation: 'The classic dihybrid ratio is 9:3:3:1 when genes assort independently.' },
+                { id: 'q5_3', difficulty: 'easy', question: "In Mendel's dihybrid cross, which two pea traits did he study simultaneously?", options: ['Height and pod color', 'Seed shape and seed color', 'Flower color and stem length', 'Pod shape and flower position'], correct: 1, explanation: 'Mendel studied seed shape (round/wrinkled) and seed color (yellow/green).' },
+                { id: 'q5_4', difficulty: 'medium', question: 'A trihybrid cross (AaBbCc × AaBbCc) produces how many phenotypic classes?', options: ['4', '8', '16', '27'], correct: 1, explanation: '2³ = 8 phenotypic classes for 3 genes with complete dominance.' },
+                { id: 'q5_5', difficulty: 'medium', question: 'The general formula for the number of phenotypic classes in a polyhybrid cross with n genes is...', options: ['3^n', '2^n', '4^n', 'n²'], correct: 1, explanation: 'Each gene contributes 2 phenotypes, so 2^n total classes.' },
+                { id: 'q5_6', difficulty: 'medium', question: 'In a dihybrid cross (RrYy × RrYy), how many offspring out of 16 are expected to be RrYy?', options: ['1', '2', '4', '8'], correct: 2, explanation: 'RrYy appears in 4 of 16 squares (1/4 of offspring).' },
+                { id: 'q5_7', difficulty: 'medium', question: 'The 9:3:3:1 ratio is only valid if...', options: ['The genes are on the same chromosome', 'The genes are on different chromosomes and assort independently', 'Incomplete dominance occurs', 'There are multiple alleles'], correct: 1, explanation: 'Independent assortment requires genes on different chromosomes (or far apart).' },
+                { id: 'q5_8', difficulty: 'hard', question: 'In a dihybrid cross (AaBb × aabb), what is the expected offspring ratio?', options: ['9:3:3:1', '1:1:1:1', '3:1', '1:2:1'], correct: 1, explanation: 'This is a test cross for two traits, producing 1:1:1:1 when genes are unlinked.' },
+                { id: 'q5_9', difficulty: 'hard', question: 'If two genes are unlinked and both show incomplete dominance, what is the F₂ phenotypic ratio from a dihybrid cross?', options: ['9:3:3:1', '1:2:1', '1:2:1:2:4:2:1:2:1', '3:6:3:1'], correct: 2, explanation: 'With incomplete dominance, each gene gives 1:2:1, so combined: (1:2:1)² = 1:2:1:2:4:2:1:2:1' },
+                { id: 'q5_10', difficulty: 'hard', question: 'Epistasis can modify the 9:3:3:1 dihybrid ratio. In recessive epistasis (where aa masks B_ and bb), what is the resulting ratio?', options: ['9:3:3:1', '9:7', '9:3:4', '12:3:1'], correct: 2, explanation: 'Recessive epistasis produces 9:3:4 ratio (the 3+1 classes merge).' }
+            ],
+            6: [ // Mendel's Laws
+                { id: 'q6_1', difficulty: 'easy', question: "Mendel's Law of Segregation states that alleles...", options: ['Blend together in offspring', 'Separate during gamete formation', 'Are always dominant', 'Assort independently'], correct: 1, explanation: 'Alleles segregate (separate) so each gamete gets only one allele.' },
+                { id: 'q6_2', difficulty: 'easy', question: "Mendel's Law of Independent Assortment applies to genes on...", options: ['The same chromosome', 'Different chromosomes', 'The Y chromosome only', 'The mitochondrial genome'], correct: 1, explanation: 'Independent assortment applies to genes on different chromosomes.' },
+                { id: 'q6_3', difficulty: 'easy', question: "According to the Law of Dominance, in a cross between TT and tt, the F₁ offspring appear...", options: ['Short', 'Intermediate', 'Tall', 'Variable'], correct: 2, explanation: 'All F₁ are Tt and show the dominant (tall) phenotype.' },
+                { id: 'q6_4', difficulty: 'medium', question: "The Law of Segregation is explained at the cellular level by which process?", options: ['Mitosis', 'Meiosis I (separation of homologous chromosomes)', 'DNA replication', 'Fertilization'], correct: 1, explanation: 'Homologous chromosomes separate in Anaphase I of meiosis.' },
+                { id: 'q6_5', difficulty: 'medium', question: "Which of Mendel's laws is violated by linked genes?", options: ['Law of Dominance', 'Law of Segregation', 'Law of Independent Assortment', 'All three laws'], correct: 2, explanation: 'Linked genes do not assort independently because they are on the same chromosome.' },
+                { id: 'q6_6', difficulty: 'medium', question: 'If two alleles for the same gene are represented on homologous chromosomes, the Law of Segregation ensures each gamete receives...', options: ['Both alleles', 'Neither allele', 'Only one allele', 'A random number of alleles'], correct: 2, explanation: 'Each gamete receives exactly one allele from each gene pair.' },
+                { id: 'q6_7', difficulty: 'medium', question: "Mendel's Law of Independent Assortment was later refined because...", options: ['Some genes are linked on the same chromosome', 'All genes blend', 'Dominance is always incomplete', "Mendel's data was fraudulent"], correct: 0, explanation: 'We now know linked genes (on same chromosome) do not assort independently.' },
+                { id: 'q6_8', difficulty: 'hard', question: "Which experimental observation by Morgan specifically contradicted Mendel's Law of Independent Assortment?", options: ['White eye mutation in Drosophila', 'Gene linkage — linked genes do not assort independently', 'Crossing over always produced parental types', 'Recessive alleles disappeared in F₂'], correct: 1, explanation: 'Morgan discovered that some genes are linked and inherited together.' },
+                { id: 'q6_9', difficulty: 'hard', question: 'Two alleles at a heterozygous locus (Aa) segregate at what stage of meiosis?', options: ['Meiosis I anaphase', 'Meiosis II anaphase', 'Prophase I', 'Telophase II'], correct: 0, explanation: 'Alleles segregate when homologous chromosomes separate in Anaphase I.' },
+                { id: 'q6_10', difficulty: 'hard', question: 'Mendel published his work in which journal?', options: ['Nature', 'Science', 'Verhandlungen des naturforschenden Vereines in Brünn', 'Genetics'], correct: 2, explanation: 'Mendel published in the Proceedings of the Natural History Society of Brünn in 1866.' }
+            ],
+            7: [ // Incomplete Dominance
+                { id: 'q7_1', difficulty: 'easy', question: 'In incomplete dominance, the heterozygote shows...', options: ['Only the dominant phenotype', 'Only the recessive phenotype', 'An intermediate phenotype', 'Both phenotypes simultaneously'], correct: 2, explanation: 'Incomplete dominance produces a blended/intermediate phenotype.' },
+                { id: 'q7_2', difficulty: 'easy', question: 'Red snapdragon (RR) × White snapdragon (WW) → F₁ offspring are...', options: ['Red', 'White', 'Pink', 'Striped'], correct: 2, explanation: 'RW heterozygotes show pink (intermediate) flowers.' },
+                { id: 'q7_3', difficulty: 'easy', question: 'In incomplete dominance, the F₂ phenotypic ratio from Rr × Rr is...', options: ['3:1', '1:1', '1:2:1', '2:1:1'], correct: 2, explanation: '1 RR (red) : 2 Rr (pink) : 1 rr (white) = 1:2:1' },
+                { id: 'q7_4', difficulty: 'medium', question: 'In incomplete dominance, the phenotypic ratio equals the genotypic ratio. This is because...', options: ['All alleles are equal', 'Each genotype (RR, Rr, rr) produces a distinct phenotype', 'No dominance exists', 'Alleles blend permanently'], correct: 1, explanation: 'Each genotype produces a unique phenotype, so ratios match.' },
+                { id: 'q7_5', difficulty: 'medium', question: 'In Andalusian fowl, black (BB) × white (bb) produces blue (Bb). If two blue birds are crossed, the offspring ratio will be...', options: ['3 blue : 1 white', '1 black : 2 blue : 1 white', 'All blue', '2 black : 1 blue'], correct: 1, explanation: 'Bb × Bb → 1 BB : 2 Bb : 1 bb = 1 black : 2 blue : 1 white' },
+                { id: 'q7_6', difficulty: 'medium', question: 'At the molecular level, incomplete dominance occurs because the single functional allele produces...', options: ['Twice the protein needed', 'Insufficient protein for full dominant phenotype', 'A toxic product', 'No protein at all'], correct: 1, explanation: 'One allele produces half the protein, resulting in intermediate phenotype.' },
+                { id: 'q7_7', difficulty: 'medium', question: 'In human genetics, which of these is an example of incomplete dominance?', options: ['ABO blood type', 'Sickle cell disease (HbA/HbS heterozygotes have intermediate symptoms)', 'Hemophilia', 'Color blindness'], correct: 1, explanation: 'HbA/HbS heterozygotes have some sickle cells but milder symptoms.' },
+                { id: 'q7_8', difficulty: 'hard', question: 'In a plant with incomplete dominance for height, a tall plant (TT = 60cm) is crossed with a short plant (tt = 30cm). The expected height of F₁ (Tt) offspring is...', options: ['60 cm', '30 cm', '45 cm', '20 cm'], correct: 2, explanation: 'Intermediate phenotype: (60 + 30) / 2 = 45 cm' },
+                { id: 'q7_9', difficulty: 'hard', question: 'From a cross between a pink (Rr) and white (rr) snapdragon, the expected offspring ratio is...', options: ['1:2:1', '1 pink : 1 white', 'All pink', '3:1'], correct: 1, explanation: 'Rr × rr → 1 Rr (pink) : 1 rr (white)' },
+                { id: 'q7_10', difficulty: 'hard', question: 'How does incomplete dominance differ from blending inheritance?', options: ['They are identical', 'In incomplete dominance, original phenotypes can reappear in F₂; in blending they cannot', 'Blending involves two genes', 'Incomplete dominance only affects flowers'], correct: 1, explanation: 'In incomplete dominance, RR and rr can reappear in F₂; blending would be permanent.' }
+            ],
+            8: [ // Codominance
+                { id: 'q8_1', difficulty: 'easy', question: 'In codominance, the heterozygote...', options: ['Shows intermediate phenotype', 'Expresses both alleles simultaneously and fully', 'Expresses only the dominant allele', 'Expresses neither allele'], correct: 1, explanation: 'Both alleles are fully expressed (e.g., both A and B antigens).' },
+                { id: 'q8_2', difficulty: 'easy', question: 'Type AB blood is an example of codominance because...', options: ['A is dominant over B', 'Both A and B antigens are present on red blood cells', 'AB is a single allele', 'Type O is recessive to both'], correct: 1, explanation: 'I^A I^B individuals express both A and B antigens equally.' },
+                { id: 'q8_3', difficulty: 'easy', question: 'A roan horse has both red and white hairs on its body. This is an example of...', options: ['Incomplete dominance', 'Codominance', 'Multiple alleles', 'Epistasis'], correct: 1, explanation: 'Both red and white are expressed simultaneously — codominance.' },
+                { id: 'q8_4', difficulty: 'medium', question: 'In the ABO blood system, the allele order of dominance is...', options: ['I^A > I^B > i', 'I^A and I^B codominant; both dominant over i', 'i > I^A > I^B', 'All alleles are equal'], correct: 1, explanation: 'I^A and I^B are codominant to each other, both dominant over i.' },
+                { id: 'q8_5', difficulty: 'medium', question: 'A person with blood type AB (I^A I^B) marries a person with blood type O (ii). What blood types are possible in their children?', options: ['AB only', 'A or B', 'A, B, AB, or O', 'O only'], correct: 1, explanation: 'I^A I^B × ii → I^A i (type A) or I^B i (type B)' },
+                { id: 'q8_6', difficulty: 'medium', question: 'Which blood type is the universal donor?', options: ['AB', 'A', 'B', 'O'], correct: 3, explanation: 'Type O has no antigens, so can be donated to anyone.' },
+                { id: 'q8_7', difficulty: 'medium', question: 'In the MN blood group system, M (L^M) and N (L^N) alleles are codominant. A person with genotype L^M L^N has blood type...', options: ['M', 'N', 'MN', 'Neither M nor N'], correct: 2, explanation: 'Both M and N antigens are expressed — type MN.' },
+                { id: 'q8_8', difficulty: 'hard', question: 'In a codominant cross I^A I^B × I^A i, what fraction of offspring will be type A?', options: ['1/4', '1/2', '3/4', '1'], correct: 1, explanation: 'Offspring: I^A I^A (A), I^A I^B (AB), I^A i (A), I^B i (B). 2/4 = 1/2 are type A.' },
+                { id: 'q8_9', difficulty: 'hard', question: 'How can you distinguish codominance from incomplete dominance at the phenotypic level?', options: ['Codominance shows a blended phenotype; incomplete dominance shows both phenotypes', 'Codominance shows both parental phenotypes simultaneously; incomplete dominance shows an intermediate', 'They cannot be distinguished', 'Codominance only occurs in blood types'], correct: 1, explanation: 'Codominance = both visible (red AND white); incomplete = blended (pink).' },
+                { id: 'q8_10', difficulty: 'hard', question: 'A cattle farmer wants to breed roan (I^R I^W) cows. To maximize roan offspring, the optimal cross is...', options: ['Red × Red', 'White × White', 'Roan × Roan', 'Red × White'], correct: 3, explanation: 'Red (I^R I^R) × White (I^W I^W) → 100% Roan. Roan × Roan gives only 50%.' }
+            ],
+            9: [ // Multiple Alleles
+                { id: 'q9_1', difficulty: 'easy', question: 'Multiple alleles refer to...', options: ['An organism having more than two copies of a gene', 'More than two allelic forms existing for a gene in a population', 'Genes located on multiple chromosomes', 'Multiple mutations in a single gene'], correct: 1, explanation: 'Multiple alleles exist in the population, but individuals still have only two.' },
+                { id: 'q9_2', difficulty: 'easy', question: 'How many alleles can any single diploid individual carry for a gene with multiple alleles?', options: ['One', 'Two', 'Three', 'As many as exist'], correct: 1, explanation: 'Diploid organisms inherit one allele from each parent = 2 total.' },
+                { id: 'q9_3', difficulty: 'easy', question: 'How many possible blood types result from the three ABO alleles (I^A, I^B, i)?', options: ['Three', 'Four', 'Six', 'Eight'], correct: 1, explanation: 'Four types: A, B, AB, and O.' },
+                { id: 'q9_4', difficulty: 'medium', question: 'In the ABO blood system, which genotype produces type O blood?', options: ['I^A i', 'I^B I^B', 'I^A I^B', 'ii'], correct: 3, explanation: 'Only ii (homozygous recessive) produces type O.' },
+                { id: 'q9_5', difficulty: 'medium', question: 'In rabbit coat color with four alleles (C > c^ch > c^h > c), a chinchilla (c^ch c) rabbit crossed with a Himalayan (c^h c) rabbit can produce which coat type(s)?', options: ['Chinchilla only', 'Himalayan only', 'Full color', 'Chinchilla, Himalayan, and Albino'], correct: 3, explanation: 'Offspring: c^ch c^h (chinchilla), c^ch c (chinchilla), c^h c (Himalayan), cc (albino).' },
+                { id: 'q9_6', difficulty: 'medium', question: 'Why can a gene have multiple alleles in a population but only two in any individual?', options: ['Diploid organisms have only two homologous chromosomes (one from each parent)', 'Multiple alleles are unstable', 'Polyploid organisms also only have two', 'Recessive alleles disappear'], correct: 0, explanation: 'Diploid = two sets of chromosomes = two alleles per gene.' },
+                { id: 'q9_7', difficulty: 'medium', question: 'The human leukocyte antigen (HLA) system is significant for...', options: ['Blood transfusions', 'Organ transplant compatibility', 'Eye color', 'Hair texture'], correct: 1, explanation: 'HLA matching is critical for organ transplant success.' },
+                { id: 'q9_8', difficulty: 'hard', question: 'Coat color in rabbits is controlled by a dominance hierarchy: C > c^ch > c^h > c. A full-color rabbit (Cc^h) crossed with a chinchilla rabbit (c^ch c) produces what phenotypic ratio?', options: ['All full color', '1 Full color : 1 Chinchilla', '2:1:1', '1:1:1:1'], correct: 1, explanation: 'Offspring: Cc^ch (full), Cc (full), c^ch c^h (chinchilla), c^h c (Himalayan). 2 full : 1 chin : 1 himalayan.' },
+                { id: 'q9_9', difficulty: 'hard', question: 'A man with blood type A (genotype I^A i) and a woman with blood type B (genotype I^B i) have children. What is the probability their child has type O blood?', options: ['0%', '25%', '50%', '75%'], correct: 1, explanation: 'I^A i × I^B i → 1/4 ii (type O)' },
+                { id: 'q9_10', difficulty: 'hard', question: 'Self-incompatibility in plants (S alleles) is an example of multiple alleles because...', options: ['Plants are polyploid', 'Plants have hundreds of S alleles in the population that prevent self-fertilization', 'S alleles cause incomplete dominance', 'S alleles are sex-linked'], correct: 1, explanation: 'S alleles prevent self-fertilization; hundreds exist in populations.' }
+            ],
+            10: [ // Sex-Influenced Traits
+                { id: 'q10_1', difficulty: 'easy', question: 'Sex-influenced traits are controlled by genes located on...', options: ['X chromosome', 'Y chromosome', 'Autosomes', 'Mitochondria'], correct: 2, explanation: 'Sex-influenced traits are autosomal but expression differs by sex.' },
+                { id: 'q10_2', difficulty: 'easy', question: 'A classic example of a sex-influenced trait in humans is...', options: ['Color blindness', 'Hemophilia', 'Pattern baldness', 'Duchenne muscular dystrophy'], correct: 2, explanation: 'Male-pattern baldness is the classic sex-influenced trait.' },
+                { id: 'q10_3', difficulty: 'easy', question: 'In sex-influenced traits, the same genotype expresses differently in males and females due to...', options: ['Different chromosomes', 'Sex hormones', 'Random inactivation', 'Mutation'], correct: 1, explanation: 'Testosterone and estrogen influence gene expression.' },
+                { id: 'q10_4', difficulty: 'medium', question: 'For pattern baldness (B allele), which genotype causes baldness in males but NOT in females?', options: ['BB', 'Bb', 'bb', 'Both BB and Bb'], correct: 1, explanation: 'Bb males are bald; Bb females are not bald.' },
+                { id: 'q10_5', difficulty: 'medium', question: 'In sex-influenced inheritance, the B allele for baldness behaves as...', options: ['Dominant in both sexes', 'Recessive in both sexes', 'Dominant in males, recessive in females', 'Codominant in both'], correct: 2, explanation: 'B is dominant in males (Bb = bald) but recessive in females (Bb = not bald).' },
+                { id: 'q10_6', difficulty: 'medium', question: 'The horn trait in Dorset sheep is sex-influenced. If a Hh female (hornless) is crossed with a Hh male (horned), what fraction of female offspring will be hornless?', options: ['1/4', '3/4', '1/2', 'All'], correct: 1, explanation: 'HH and Hh females are hornless (3/4); only hh females have horns.' },
+                { id: 'q10_7', difficulty: 'medium', question: 'Which hormone primarily causes sex-influenced baldness expression in males?', options: ['Estrogen', 'Testosterone', 'Progesterone', 'Cortisol'], correct: 1, explanation: 'Testosterone (specifically DHT) triggers baldness in genetically susceptible males.' },
+                { id: 'q10_8', difficulty: 'hard', question: 'A bald man (Bb) marries a non-bald woman (Bb). What is the probability of having a bald son?', options: ['25%', '50%', '75%', '100%'], correct: 2, explanation: 'BB and Bb sons are bald (3/4 of male offspring).' },
+                { id: 'q10_9', difficulty: 'hard', question: 'A bald man (Bb) marries a non-bald woman (Bb). What is the probability of having a bald daughter?', options: ['0%', '25%', '50%', '75%'], correct: 1, explanation: 'Only BB daughters (1/4) are bald. Bb daughters are not bald.' },
+                { id: 'q10_10', difficulty: 'hard', question: 'Sex-influenced traits differ from X-linked traits in that sex-influenced traits...', options: ['Only affect one sex', 'Are located on autosomes and affect both sexes but with different expression based on sex hormones', 'Are caused by Y chromosome genes', 'Cannot be inherited from mothers'], correct: 1, explanation: 'Sex-influenced = autosomal; X-linked = on X chromosome.' }
+            ],
+            11: [ // Sex-Limited Traits
+                { id: 'q11_1', difficulty: 'easy', question: 'Sex-limited traits are expressed in...', options: ['Only one sex', 'Both sexes equally', 'Only sex-chromosome carriers', 'Neither sex (only carriers)'], correct: 0, explanation: 'Sex-limited = expressed in ONE sex only.' },
+                { id: 'q11_2', difficulty: 'easy', question: 'Which of the following is an example of a sex-limited trait?', options: ['Color blindness', 'Pattern baldness', 'Milk production in dairy cattle', 'Eye color'], correct: 2, explanation: 'Milk production is only expressed in females.' },
+                { id: 'q11_3', difficulty: 'easy', question: 'Sex-limited genes are located on...', options: ['X chromosome only', 'Y chromosome only', 'Autosomes (present in both sexes)', 'Mitochondria'], correct: 2, explanation: 'Sex-limited genes are autosomal but require specific hormones for expression.' },
+                { id: 'q11_4', difficulty: 'medium', question: 'Beard growth in humans is a sex-limited trait because...', options: ['The gene only exists in males', 'The gene is present in both sexes but requires testosterone to be expressed', 'It is X-linked', 'It is caused by a dominant mutation in females'], correct: 1, explanation: 'Females have the genes but lack the testosterone to express them.' },
+                { id: 'q11_5', difficulty: 'medium', question: 'In male-limited traits, expression requires...', options: ['Estrogen', 'Testosterone', 'Progesterone', 'High cortisol'], correct: 1, explanation: 'Testosterone triggers expression of male-limited traits.' },
+                { id: 'q11_6', difficulty: 'medium', question: 'The gene for antler development in male deer is also present in female deer. The reason females do not develop antlers is...', options: ['Females have a different gene', 'The gene is repressed by estrogen', 'The gene is on the Y chromosome', 'The gene is mutated in females'], correct: 1, explanation: 'Female hormones (estrogen) prevent antler gene expression.' },
+                { id: 'q11_7', difficulty: 'medium', question: 'A rooster carries the gene for egg-laying. This is an example of sex-limited inheritance because...', options: ['Roosters are XX', 'The gene is present but hormonal environment prevents expression', 'The gene was deleted in roosters', 'The gene is expressed differently'], correct: 1, explanation: 'Roosters have the genes but lack the female reproductive system and hormones.' },
+                { id: 'q11_8', difficulty: 'hard', question: 'A bull known to carry genes for high milk production (from its dam) is used in a breeding program. How is this possible given milk production is sex-limited to females?', options: ['It is not possible', 'The bull carries the alleles on his autosomes, which he passes to daughters', 'The bull has low testosterone', 'The bull carries X-linked milk genes'], correct: 1, explanation: 'The bull carries autosomal alleles and passes them to daughters, who can express them.' },
+                { id: 'q11_9', difficulty: 'hard', question: 'How is sex-limited inheritance different from sex-influenced inheritance?', options: ['Sex-limited affects only autosomes; sex-influenced affects sex chromosomes', 'Sex-limited traits are expressed in only one sex; sex-influenced traits are expressed in both but differ in expression', 'Sex-influenced traits require Y chromosome', 'They are identical'], correct: 1, explanation: 'Sex-limited = ONE sex only; sex-influenced = BOTH sexes, different expression.' },
+                { id: 'q11_10', difficulty: 'hard', question: 'Hereditary spastic paraplegia type Y (caused by Y-linked gene) is technically also a sex-limited trait. This is because...', options: ['It follows autosomal recessive inheritance', 'Only males carry Y chromosomes, so only males are ever affected', 'It affects females more', 'It requires estrogen for expression'], correct: 1, explanation: 'Y-linked traits are limited to males because only males have Y chromosomes.' }
+            ],
+            12: [ // Sex-Linked Genes
+                { id: 'q12_1', difficulty: 'easy', question: 'Thomas Hunt Morgan conducted his famous sex-linkage experiments using which organism?', options: ['Pea plants', 'Mice', 'Drosophila melanogaster (fruit fly)', 'Yeast'], correct: 2, explanation: 'Morgan used fruit flies for their short generation time and simple genetics.' },
+                { id: 'q12_2', difficulty: 'easy', question: 'In 1910, Morgan discovered a white-eyed male fly. When bred with normal females, the F₂ generation showed white eyes only in...', options: ['All offspring', 'Only females', 'Only males', 'Equal numbers of both sexes'], correct: 2, explanation: 'White eyes appeared only in males, proving X-linkage.' },
+                { id: 'q12_3', difficulty: 'easy', question: 'Color blindness is an example of an X-linked recessive trait. A carrier female has the genotype...', options: ['X^N X^N', 'X^N X^n', 'X^n X^n', 'X^n Y'], correct: 1, explanation: 'Carrier females are heterozygous (X^N X^n).' },
+                { id: 'q12_4', difficulty: 'medium', question: 'Morgan was awarded the Nobel Prize in Physiology or Medicine in which year?', options: ['1920', '1928', '1933', '1945'], correct: 2, explanation: 'Morgan won the Nobel Prize in 1933.' },
+                { id: 'q12_5', difficulty: 'medium', question: 'An X-linked recessive condition (like hemophilia) affects males more than females because...', options: ['Males have stronger immune systems', 'Males are hemizygous — they only have one X chromosome so one recessive allele is enough', 'The gene is also on the Y chromosome', 'Males have more blood'], correct: 1, explanation: 'Males have only one X, so one recessive allele causes the condition.' },
+                { id: 'q12_6', difficulty: 'medium', question: 'A color-blind man (X^n Y) marries a woman with normal vision but whose father was color-blind. What is the probability their son is color-blind?', options: ['0%', '25%', '50%', '100%'], correct: 2, explanation: 'Mother is carrier (X^N X^n). Sons have 50% chance of getting X^n.' },
+                { id: 'q12_7', difficulty: 'medium', question: 'Y-linked (holandric) genes are transmitted...', options: ['From father to all sons', 'From mother to daughters', 'Equally through both parents', 'Randomly to offspring'], correct: 0, explanation: 'Y-linked genes pass from father to ALL sons.' },
+                { id: 'q12_8', difficulty: 'hard', question: "Morgan's discovery of the white-eyed fly changed genetics by proving...", options: ['Mendel was wrong about dominance', 'Genes are located on chromosomes', 'All traits are sex-linked', 'Mutation is random'], correct: 1, explanation: 'Morgan provided the first evidence that genes are on chromosomes.' },
+                { id: 'q12_9', difficulty: 'hard', question: 'In Drosophila, the white-eye gene is recessive. A cross between a white-eyed female (X^w X^w) and a red-eyed male (X^W Y) will produce...', options: ['All red-eyed offspring', 'Red-eyed females and white-eyed males', 'White-eyed females and red-eyed males', 'All white-eyed offspring'], correct: 1, explanation: 'Females get X^W from father (red); males get X^w from mother (white).' },
+                { id: 'q12_10', difficulty: 'hard', question: "A woman's maternal grandfather had hemophilia. The woman herself is unaffected. What is the probability she is a carrier?", options: ['0%', '25%', '50%', '100%'], correct: 2, explanation: 'Grandfather (X^h Y) → mother is carrier (X^H X^h) → woman has 50% chance of being carrier.' }
+            ],
+            13: [ // Sex Chromosome Anatomy
+                { id: 'q13_1', difficulty: 'easy', question: 'How many chromosomes does a normal human somatic cell have in total?', options: ['23', '46', '44', '48'], correct: 1, explanation: '46 chromosomes (23 pairs): 22 autosomes + 2 sex chromosomes.' },
+                { id: 'q13_2', difficulty: 'easy', question: 'The SRY gene, which triggers male sexual development, is located on the...', options: ['X chromosome', 'Chromosome 21', 'Y chromosome', 'Chromosome 7'], correct: 2, explanation: 'SRY (Sex-determining Region Y) is on the Y chromosome.' },
+                { id: 'q13_3', difficulty: 'easy', question: 'Klinefelter syndrome occurs when a person has which sex chromosome combination?', options: ['XO', 'XXX', 'XXY', 'XYY'], correct: 2, explanation: 'Klinefelter syndrome is XXY (male with extra X).' },
+                { id: 'q13_4', difficulty: 'medium', question: 'Turner syndrome (XO) is characterized by...', options: ['Males with extra X chromosome', 'Females with only one X chromosome', 'Males without a Y chromosome', 'Trisomy 21'], correct: 1, explanation: 'Turner syndrome is XO — females with only one X chromosome.' },
+                { id: 'q13_5', difficulty: 'medium', question: 'The pseudoautosomal region (PAR) of sex chromosomes is important because...', options: ['It codes for male sex determination', 'It undergoes mandatory crossing over during male meiosis, ensuring proper chromosome segregation', 'It is inactivated in females', 'It contains only repetitive DNA'], correct: 1, explanation: 'PAR regions allow X and Y to pair and segregate properly in meiosis.' },
+                { id: 'q13_6', difficulty: 'medium', question: 'The AZF (Azoospermia Factor) region is located on the Y chromosome and is associated with...', options: ['Female fertility', 'Male infertility due to poor sperm production', 'Sex determination', 'X-inactivation'], correct: 1, explanation: 'AZF deletions cause male infertility (azoospermia or oligospermia).' },
+                { id: 'q13_7', difficulty: 'medium', question: 'Approximately how many protein-coding genes are on the human X chromosome?', options: ['~70', '~250', '~800-900', '~2,000'], correct: 2, explanation: 'The X chromosome has ~800-900 protein-coding genes.' },
+                { id: 'q13_8', difficulty: 'hard', question: 'The X and Y chromosomes are thought to have evolved from...', options: ['Two different autosomes ~300 million years ago', 'A single X chromosome duplication', 'Mitochondrial DNA', 'Bacterial plasmids'], correct: 0, explanation: 'X and Y evolved from a pair of autosomes about 300 million years ago.' },
+                { id: 'q13_9', difficulty: 'hard', question: 'Triple X syndrome (XXX) in females typically results in...', options: ['Severe intellectual disability', 'Early death', 'Male characteristics', 'Mild or no symptoms; often undiagnosed'], correct: 3, explanation: 'Most XXX females have mild or no symptoms and are never diagnosed.' },
+                { id: 'q13_10', difficulty: 'hard', question: 'The XIST gene, critical for X-inactivation, is located on the...', options: ['Y chromosome', 'Chromosome 17', 'X chromosome', 'Autosome 5'], correct: 2, explanation: 'XIST is on the X chromosome and produces RNA that silences that X.' }
+            ],
+            14: [ // X-Inactivation
+                { id: 'q14_1', difficulty: 'easy', question: 'X-inactivation was first proposed by which scientist?', options: ['Gregor Mendel', 'Thomas Morgan', 'Mary Lyon', 'Barbara McClintock'], correct: 2, explanation: 'Mary Lyon proposed X-inactivation in 1961.' },
+                { id: 'q14_2', difficulty: 'easy', question: 'What is the name of the condensed, inactivated X chromosome visible in female cells?', options: ['Centromere', 'Telomere', 'Barr body', 'Nucleolus'], correct: 2, explanation: 'The Barr body is the inactivated X chromosome.' },
+                { id: 'q14_3', difficulty: 'easy', question: 'X-inactivation occurs in female mammals to...', options: ['Prevent mutation', 'Ensure equal gene dosage between XX females and XY males', 'Increase fertility', 'Create new genes'], correct: 1, explanation: 'Dosage compensation ensures equal X-linked gene expression between sexes.' },
+                { id: 'q14_4', difficulty: 'medium', question: 'Calico cats are almost exclusively female because calico coat color requires...', options: ['Two copies of the color gene', 'Random X-inactivation in heterozygous females to create patches of two colors', 'A Y chromosome gene', 'Codominance on autosomes'], correct: 1, explanation: 'X-inactivation creates patches expressing different coat color alleles.' },
+                { id: 'q14_5', difficulty: 'medium', question: 'Which gene produces the RNA that coats and silences the inactivated X chromosome?', options: ['SRY', 'BRCA1', 'XIST', 'CFTR'], correct: 2, explanation: 'XIST RNA coats the X chromosome and triggers silencing.' },
+                { id: 'q14_6', difficulty: 'medium', question: 'X-inactivation is said to be "random" because...', options: ['It occurs at different times in each cell', 'Either the maternal or paternal X can be inactivated in each cell independently', 'Not all X chromosomes are inactivated', 'Y chromosomes are sometimes inactivated instead'], correct: 1, explanation: 'Each cell randomly chooses which X to inactivate.' },
+                { id: 'q14_7', difficulty: 'medium', question: 'Why can female carriers of X-linked recessive conditions sometimes show mild symptoms?', options: ['They have two copies of the gene', 'Skewed X-inactivation may result in more cells expressing the mutant allele', 'The Y chromosome compensates', 'They have incomplete dominance'], correct: 1, explanation: 'If more cells inactivate the healthy X, the mutant X is expressed in more cells.' },
+                { id: 'q14_8', difficulty: 'hard', question: 'How many Barr bodies are present in a cell with Klinefelter syndrome (XXY)?', options: ['0', '1', '2', '3'], correct: 1, explanation: 'Number of Barr bodies = (number of X chromosomes) - 1 = 2 - 1 = 1.' },
+                { id: 'q14_9', difficulty: 'hard', question: 'How many Barr bodies would be found in a cell from an XXX female?', options: ['0', '1', '2', '3'], correct: 2, explanation: '3 X chromosomes - 1 = 2 Barr bodies.' },
+                { id: 'q14_10', difficulty: 'hard', question: 'Approximately what percentage of X-linked genes escape X-inactivation?', options: ['Less than 1%', '5%', '~15-25%', '~50%'], correct: 2, explanation: 'About 15-25% of X-linked genes escape inactivation, especially in PAR regions.' }
+            ],
+            15: [ // Lethal Genes
+                { id: 'q15_1', difficulty: 'easy', question: 'A lethal allele is one that...', options: ['Causes cancer', 'Causes death when present in a certain dosage', 'Causes infertility only', 'Has no phenotypic effect'], correct: 1, explanation: 'Lethal alleles cause death in certain genotypes.' },
+                { id: 'q15_2', difficulty: 'easy', question: 'The classic example of a recessive lethal allele in mice involves which trait?', options: ['Albinism', 'Yellow coat color (A^y allele)', 'Short ears', 'Hairlessness'], correct: 1, explanation: 'The yellow allele (A^y) is lethal when homozygous.' },
+                { id: 'q15_3', difficulty: 'easy', question: 'When a recessive lethal allele kills homozygous offspring, what modified ratio is observed in the surviving offspring of a cross Aa × Aa?', options: ['3:1', '2:1', '1:2:1', '1:1'], correct: 1, explanation: 'The homozygous recessive dies, leaving 2:1 ratio among survivors.' },
+                { id: 'q15_4', difficulty: 'medium', question: "Huntington's disease allele is considered a...", options: ['Recessive lethal', 'Balanced lethal', 'Delayed dominant lethal', 'Conditional lethal'], correct: 2, explanation: "Huntington's is dominant but symptoms appear after reproductive age." },
+                { id: 'q15_5', difficulty: 'medium', question: 'Why does the yellow mouse (A^y/A^y) die as an embryo?', options: ['Yellow pigment is toxic', "A^y/A^y disrupts essential embryonic development genes", 'Too much fat storage', 'Immune rejection'], correct: 1, explanation: 'The A^y allele affects multiple genes, disrupting development.' },
+                { id: 'q15_6', difficulty: 'medium', question: 'Heterozygote advantage helps maintain lethal alleles in a population. The best example is...', options: ["Huntington's disease", 'Sickle cell disease — HbA/HbS heterozygotes are protected from malaria', 'Cystic fibrosis', 'Phenylketonuria'], correct: 1, explanation: 'HbA/HbS heterozygotes have malaria resistance.' },
+                { id: 'q15_7', difficulty: 'medium', question: 'In Drosophila, CIB chromosome contains a lethal allele used in experiments. The "L" in CIB stands for...', options: ['Linked', 'Lethal', 'Linear', 'Locus'], correct: 1, explanation: 'CIB = Crossover suppressor, Inversion, Bar eye, Lethal.' },
+                { id: 'q15_8', difficulty: 'hard', question: 'If a dominant lethal allele were introduced into a population, what would happen to its frequency over generations assuming no new mutations?', options: ['It would increase', 'It would decrease rapidly toward zero (unless it has late onset like Huntington\'s)', 'It would remain stable', 'It would become recessive'], correct: 1, explanation: 'Dominant lethals are quickly eliminated unless they have delayed onset.' },
+                { id: 'q15_9', difficulty: 'hard', question: 'Achondroplasia heterozygotes (Aa) are dwarfs; homozygotes (AA) die at birth. What is the expected offspring ratio from Aa × Aa?', options: ['3 dwarfs : 1 normal', '2 dwarfs : 1 normal', '1 dwarf : 2 normal', 'All dwarfs'], correct: 1, explanation: 'Expected 1 AA (lethal) : 2 Aa (dwarf) : 1 aa (normal). Surviving = 2:1.' },
+                { id: 'q15_10', difficulty: 'hard', question: 'A recessive lethal gene at locus X (l allele) causes death in utero. A cross of Ll × Ll would produce surviving offspring in what ratio?', options: ['3:1 ratio (but l/l die) → surviving ratio 2 Ll : 1 LL', '1:1', 'All LL', '3 LL : 1 Ll'], correct: 0, explanation: 'The ll offspring die, leaving 2 Ll : 1 LL among survivors.' }
+            ],
+            16: [ // Linked Genes
+                { id: 'q16_1', difficulty: 'easy', question: 'Genes that are located on the same chromosome are called...', options: ['Alleles', 'Loci', 'Linked genes', 'Codominant genes'], correct: 2, explanation: 'Linked genes are on the same chromosome and tend to be inherited together.' },
+                { id: 'q16_2', difficulty: 'easy', question: 'The unit used to measure genetic distance between linked genes is...', options: ['Base pair', 'Centimorgan (cM)', 'Nanometer', 'Kilobase'], correct: 1, explanation: '1 centimorgan = 1% recombination frequency.' },
+                { id: 'q16_3', difficulty: 'easy', question: 'Crossing over produces...', options: ['Identical chromosomes', 'Recombinant chromosomes with new allele combinations', 'Deletion mutations', 'Polyploidy'], correct: 1, explanation: 'Crossing over creates new allele combinations (recombinants).' },
+                { id: 'q16_4', difficulty: 'medium', question: 'If the recombination frequency between two genes is 25%, the map distance is...', options: ['25 Kb', '25 Mb', '25 cM', '25 bp'], correct: 2, explanation: '1% RF = 1 cM, so 25% = 25 cM.' },
+                { id: 'q16_5', difficulty: 'medium', question: 'Two genes with a recombination frequency of 50% are considered to be...', options: ['Completely linked', 'On different chromosomes (or very far apart on the same chromosome — behave as unlinked)', 'Partially linked', 'In repulsion'], correct: 1, explanation: '50% RF = independent assortment (unlinked).' },
+                { id: 'q16_6', difficulty: 'medium', question: 'When alleles AB are on the same chromosome (and ab on the other), this arrangement is called...', options: ['Repulsion (trans)', 'Coupling (cis)', 'Epistasis', 'Pleiotropy'], correct: 1, explanation: 'Coupling (cis) = dominant alleles on same chromosome.' },
+                { id: 'q16_7', difficulty: 'medium', question: 'Crossing over occurs at which stage of meiosis?', options: ['Metaphase I', 'Prophase I', 'Anaphase II', 'Interphase'], correct: 1, explanation: 'Crossing over occurs in Prophase I of meiosis.' },
+                { id: 'q16_8', difficulty: 'hard', question: 'A three-point cross is used to...', options: ['Study three separate organisms', 'Determine the linear order of three genes on a chromosome', 'Create trihybrids', 'Measure chromosome length'], correct: 1, explanation: 'Three-point crosses determine gene order and map distances.' },
+                { id: 'q16_9', difficulty: 'hard', question: 'In a two-point cross, genes A and B show 15% recombination, and genes B and C show 10% recombination. Genes A and C show 25% recombination. The gene order is...', options: ['A-B-C', 'A-C-B', 'B-A-C', 'Cannot be determined'], correct: 0, explanation: 'A-B (15) + B-C (10) = A-C (25), so B is in the middle: A-B-C.' },
+                { id: 'q16_10', difficulty: 'hard', question: 'The coefficient of coincidence (COC) compares...', options: ['Crossing over frequency to chromosome length', 'Observed double crossovers to expected double crossovers', 'Number of genes to map units', 'Parental to recombinant classes'], correct: 1, explanation: 'COC = Observed double crossovers / Expected double crossovers.' }
+            ],
+            17: [ // Polygenic Inheritance
+                { id: 'q17_1', difficulty: 'easy', question: 'A trait controlled by multiple genes each with a small additive effect shows...', options: ['Discrete variation', 'Continuous variation', 'Codominance', 'Epistasis'], correct: 1, explanation: 'Polygenic traits show continuous variation (bell curve).' },
+                { id: 'q17_2', difficulty: 'easy', question: 'Human skin color is a polygenic trait. More dominant alleles for melanin production result in...', options: ['Lighter skin', 'Darker skin', 'No effect', 'Albinism'], correct: 1, explanation: 'More dominant alleles = more melanin = darker skin.' },
+                { id: 'q17_3', difficulty: 'easy', question: 'The distribution of a polygenic trait in a population usually follows which shape?', options: ['Uniform distribution', 'Bimodal distribution', 'Bell curve (normal distribution)', 'Exponential distribution'], correct: 2, explanation: 'Polygenic traits show normal (bell curve) distribution.' },
+                { id: 'q17_4', difficulty: 'medium', question: "Nilsson-Ehle's experiment with wheat kernel color (2 genes) produced an F₂ ratio of...", options: ['9:3:3:1', '15:1', '3:1', '1:1'], correct: 1, explanation: '15 colored (at least one dominant) : 1 white (aabb).' },
+                { id: 'q17_5', difficulty: 'medium', question: 'Quantitative trait loci (QTL) refers to...', options: ['Lethal gene regions', 'Chromosomal regions that explain variation in quantitative (polygenic) traits', 'Y-chromosome genes', 'Mitochondrial genes'], correct: 1, explanation: 'QTL are genomic regions associated with quantitative traits.' },
+                { id: 'q17_6', difficulty: 'medium', question: 'Human height is estimated to have a heritability of approximately...', options: ['10%', '40%', '80%', '100%'], correct: 2, explanation: 'Height is ~80% heritable (20% environmental).' },
+                { id: 'q17_7', difficulty: 'medium', question: 'If two genes (each with 2 alleles) control skin color additively, how many distinct phenotypic classes are possible in the F₂ generation?', options: ['3', '4', '5', '9'], correct: 2, explanation: '0, 1, 2, 3, or 4 dominant alleles = 5 phenotypic classes.' },
+                { id: 'q17_8', difficulty: 'hard', question: 'A GWAS (Genome-Wide Association Study) for height has identified approximately how many significant loci?', options: ['10', '50', '100', '700+'], correct: 3, explanation: 'Over 700 loci have been identified for height.' },
+                { id: 'q17_9', difficulty: 'hard', question: 'In polygenic traits, the environmental contribution is typically quantified as...', options: ['Penetrance', 'Epistasis coefficient', 'Broad-sense heritability (H²)', 'Recombination frequency'], correct: 2, explanation: 'Heritability (H²) measures genetic vs. environmental contribution.' },
+                { id: 'q17_10', difficulty: 'hard', question: '"Missing heritability" in polygenic traits refers to...', options: ['Genetic drift', 'The fact that identified GWAS loci often explain only a fraction of the total heritability estimated from twin studies', 'X-inactivation effects', 'Epigenetic changes'], correct: 1, explanation: 'GWAS loci often explain less heritability than twin studies suggest.' }
+            ],
+            18: [ // Pedigree Analysis
+                { id: 'q18_1', difficulty: 'easy', question: 'In a pedigree chart, affected individuals are shown as...', options: ['Open squares and circles', 'Filled (shaded) squares and circles', 'Diamonds', 'Triangles'], correct: 1, explanation: 'Filled/shaded symbols indicate affected individuals.' },
+                { id: 'q18_2', difficulty: 'easy', question: 'A horizontal line between a square and a circle in a pedigree represents...', options: ['Offspring', 'A mating pair', 'Identical twins', 'Adoption'], correct: 1, explanation: 'Horizontal line = mating; vertical line = offspring.' },
+                { id: 'q18_3', difficulty: 'easy', question: 'If a genetic condition appears in every generation of a pedigree, this suggests...', options: ['X-linked recessive', 'Autosomal recessive', 'Autosomal dominant', 'Y-linked'], correct: 2, explanation: 'Every generation = dominant inheritance.' },
+                { id: 'q18_4', difficulty: 'medium', question: 'In X-linked recessive inheritance, which pattern is classic?', options: ['Fathers pass trait to all sons', 'Trait mainly affects males; carrier mothers pass it to sons', 'All children of affected fathers are affected', 'Only females are affected'], correct: 1, explanation: 'X-linked recessive: males affected, carrier mothers pass to sons.' },
+                { id: 'q18_5', difficulty: 'medium', question: 'Two unaffected parents have an affected child. The most likely inheritance pattern is...', options: ['Autosomal dominant', 'Autosomal recessive', 'X-linked dominant', 'Y-linked'], correct: 1, explanation: 'Unaffected parents with affected child = recessive (both are carriers).' },
+                { id: 'q18_6', difficulty: 'medium', question: 'A double horizontal line between two individuals in a pedigree indicates...', options: ['Divorce', 'Identical twins', 'Consanguineous mating (related individuals)', 'Adoption'], correct: 2, explanation: 'Double line = consanguinity (mating between relatives).' },
+                { id: 'q18_7', difficulty: 'medium', question: 'In Y-linked inheritance, which of the following is TRUE?', options: ['Daughters can be affected', 'Only sons of affected fathers are affected', '50% of sons are affected', 'Trait skips generations'], correct: 1, explanation: 'Y-linked: ALL sons of affected father are affected.' },
+                { id: 'q18_8', difficulty: 'hard', question: "In a pedigree, an affected father (X^D Y) with X-linked dominant disorder marries an unaffected woman. What fraction of daughters will be affected?", options: ['0%', '25%', '50%', '100%'], correct: 3, explanation: 'Father passes X^D to ALL daughters — all are affected.' },
+                { id: 'q18_9', difficulty: 'hard', question: 'A condition affects 4 out of 10 siblings; both parents are unaffected; equal number of affected males and females. The pattern is most consistent with...', options: ['Autosomal recessive', 'X-linked recessive', 'Autosomal dominant', 'Y-linked'], correct: 0, explanation: 'Both sexes affected equally with unaffected carrier parents = autosomal recessive.' },
+                { id: 'q18_10', difficulty: 'hard', question: 'In a pedigree showing autosomal recessive inheritance, if both parents are carriers (Aa), and they have 4 children, the most likely number of affected children is...', options: ['0', '1', '2', '4'], correct: 1, explanation: 'Expected probability = 1/4 per child. Most likely count in 4 children = 1 (binomial peak).' }
+            ]
+        };
+
+        // Initialize quiz topic grid
+        function initQuizGrid() {
+            const grid = document.getElementById('quizTopicGrid');
+            grid.innerHTML = quizTopics.map(topic => 
+                `<button class="quiz-topic-btn" data-topic="${topic.id}" onclick="selectTopic(${topic.id})">${topic.name}</button>`
+            ).join('');
+        }
+
+        function selectTopic(topicId) {
+            currentTopic = topicId;
+            document.querySelectorAll('.quiz-topic-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (parseInt(btn.dataset.topic) === topicId) {
+                    btn.classList.add('selected');
+                }
+            });
+        }
+
+        // Difficulty selection
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentDifficulty = btn.dataset.difficulty;
+                document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+            });
+        });
+
+        function startQuiz() {
+            if (!currentTopic) {
+                alert('Please select a topic first!');
+                return;
+            }
+
+            // Filter questions by difficulty
+            const allQuestions = quizQuestions[currentTopic];
+            currentQuestions = allQuestions.filter(q => q.difficulty === currentDifficulty);
+            
+            // If not enough questions of that difficulty, mix in others
+            if (currentQuestions.length < 10) {
+                const others = allQuestions.filter(q => q.difficulty !== currentDifficulty);
+                const needed = 10 - currentQuestions.length;
+                currentQuestions = currentQuestions.concat(others.slice(0, needed));
+            }
+
+            // Shuffle questions
+            currentQuestions.sort(() => Math.random() - 0.5);
+            currentQuestions = currentQuestions.slice(0, 10);
+
+            currentQuestionIndex = 0;
+            score = 0;
+
+            document.getElementById('quizLanding').style.display = 'none';
+            document.getElementById('quizActive').style.display = 'block';
+            document.getElementById('quizResults').style.display = 'none';
+
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = currentQuestions[currentQuestionIndex];
+            document.getElementById('quizProgress').textContent = `Question ${currentQuestionIndex + 1} of ${currentQuestions.length}`;
+            document.getElementById('quizQuestion').textContent = q.question;
+            
+            const optionsHtml = q.options.map((opt, i) => 
+                `<div class="quiz-option" onclick="selectAnswer(${i})">${String.fromCharCode(65 + i)}. ${opt}</div>`
+            ).join('');
+            document.getElementById('quizOptions').innerHTML = optionsHtml;
+            document.getElementById('quizExplanation').style.display = 'none';
+            document.getElementById('nextQuestionBtn').style.display = 'none';
+
+            // Start timer
+            timeRemaining = timeLimits[currentDifficulty];
+            document.getElementById('quizTimer').textContent = timeRemaining;
+            document.getElementById('quizTimer').classList.remove('warning');
+            
+            if (timer) clearInterval(timer);
+            timer = setInterval(() => {
+                timeRemaining--;
+                document.getElementById('quizTimer').textContent = timeRemaining;
+                if (timeRemaining <= 5) {
+                    document.getElementById('quizTimer').classList.add('warning');
+                }
+                if (timeRemaining <= 0) {
+                    clearInterval(timer);
+                    autoSkip();
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(selectedIndex) {
+            clearInterval(timer);
+            
+            const q = currentQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.quiz-option');
+            
+            options.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (i === q.correct) {
+                    opt.classList.add('correct');
+                } else if (i === selectedIndex && i !== q.correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            if (selectedIndex === q.correct) {
+                score++;
+            }
+
+            document.getElementById('quizExplanation').innerHTML = `
+                <strong>${selectedIndex === q.correct ? '✓ Correct!' : '✗ Incorrect'}</strong><br><br>
+                ${q.explanation}
+            `;
+            document.getElementById('quizExplanation').style.display = 'block';
+            document.getElementById('nextQuestionBtn').style.display = 'inline-flex';
+        }
+
+        function autoSkip() {
+            const q = currentQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.quiz-option');
+            
+            options.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (i === q.correct) {
+                    opt.classList.add('correct');
+                }
+            });
+
+            document.getElementById('quizExplanation').innerHTML = `
+                <strong>⏱ Time's up!</strong><br><br>
+                ${q.explanation}
+            `;
+            document.getElementById('quizExplanation').style.display = 'block';
+            document.getElementById('nextQuestionBtn').style.display = 'inline-flex';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex >= currentQuestions.length) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizActive').style.display = 'none';
+            document.getElementById('quizResults').style.display = 'block';
+            
+            const percentage = Math.round((score / currentQuestions.length) * 100);
+            document.getElementById('quizScore').textContent = `${score}/${currentQuestions.length}`;
+            document.getElementById('quizScoreBreakdown').textContent = `You scored ${percentage}% on ${quizTopics.find(t => t.id === currentTopic).name}`;
+
+            if (percentage === 100) {
+                createConfetti();
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#00C9A7', '#F7B731', '#FF6B6B', '#9B59B6'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        function showQuizLanding() {
+            document.getElementById('quizResults').style.display = 'none';
+            document.getElementById('quizLanding').style.display = 'block';
+            currentTopic = null;
+            document.querySelectorAll('.quiz-topic-btn').forEach(btn => btn.classList.remove('selected'));
+        }
+
+        // Initialize quiz on load
+        initQuizGrid();
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                document.getElementById(targetId).scrollIntoView({ behavior: 'smooth' });
+                
+                // Close mobile nav
+                nav.classList.remove('open');
+            });
+        });
+    </script>
+</body>
+</html>
